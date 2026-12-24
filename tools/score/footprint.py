@@ -1,21 +1,22 @@
 """Three stages of the data center. An original piece, late-Romantic, after Mahler: an evening, a waltz, a march, a night, a chorale.
-Cues: 8 13.5 19 the three stages | 24.5 cloud | 39.5 campus | 51.5 the roof lifts (52.7-55.7) | 62.5 inside a hall | 75.5 power | 85.5 grid |
-      91.5 batteries | 100.5 the planet | 114.5 orbit | 122.5 training campus | 133.5 nuclear | 142.5 one megawatt | 156.5 machines |
-      175.5 close, with 176.5 179.1 181.7 the three columns."""
-LEN=191.0
+Cues: 6 8.7 11.4 the three stages | 15.4 the first panel opens | 16.8 cloud | 28.2 the split | 31.8 campus | 43.8 the roof lifts (45-48) |
+      54.8 inside a hall | 67.8 power | 77.8 grid | 83.8 batteries | 89.2 the split | 92.8 the planet | 106.8 orbit | 114.8 training campus |
+      125.8 nuclear | 134.8 one megawatt | 148.8 machines | 167.8 close, with 168.8 171.4 174 the three columns.
+Section I is written at the film's own times; from II on, AT brings the times as first written 7.7 s forward."""
+LEN=183.3
 def kt(lo):return lo[:-1]+('2' if m(lo[:-1]+'2')>=40 else '3')
 
 # ---- I. Evening. D minor turning to F; a horn over the city, then three strokes ----
-sec('cb','D2',0,8.2,.16,.34,k=1);sec('vc','D3',0,4.2,.18,.28);sec('vc','A2',4,4.2,.28,.40)
-sec('va','F4',2,6,.10,.30,k=1);sec('vln','A4',3,5,.10,.30)
-line(['hn'],1.4,'A3:1 D4:1.5 E4:.5 F4:1.6 E4:.5 D4:.5 A4:1.4',.44,.62);arp(5,8,.25,'D3 A3 D4 F4 A4 D5',.34)
-swell('swell',8,2.0,.42)
-for t,d,lo,tb,hn,va,vl,v in [(8,2.7,'Bb1','Bb2 F3 D4','D4 F4','F4 Bb4','D5 F5',.52),(10.7,2.75,'G1','G2 D3 Bb3','Bb3 D4','D4 G4','Bb4 D5',.46),(13.5,2.7,'F1','F2 C3 A3','F4 A4','A4 C5','F5 A5',.64),(16.2,2.75,'D2','D3 A3 F4','F4 A4','A4 D5','F5 A5',.60),(19,2.7,'E2','E3 B3 G#4','G#4 B4','B4 E5','G#5 B5',.74),(21.7,2.75,'C2','C3 G3 E4','G4 C5','C5 E5','G5 C6',.70)]:
-    chord(t,d,v,v*.8,low=lo,tbn=tb,hn=hn,va=va,vln=vl)
-    if t in(8,13.5,19):hit('bd',t,.7*v+.2);tm(kt(lo),t,v+.1);hit('soft',t,.5*v)
-line(['vln','vln2~12'],9,'D5:1 F5:.5 Bb5:1.5 A5:.5 G5:1',.42,.5);line(['tp'],14.5,'A4:.5 C5:.5 F5:1.6 E5:.4 D5:1.2',.52,.58);line(['vln+12','fl+12'],20,'B4:.5 E5:.5 G#5:1.6 G5:1.2 E5:.6',.58,.42)
-arp(19,24.4,.25,'E4 G#4 B4 E5 G#5 E5 B4 G#4',.30,'glk')
+sec('cb','D2',0,6.1,.18,.36,k=1);sec('vc','D3',0,3.1,.18,.28);sec('vc','A2',3,3.1,.28,.42)
+sec('va','F4',1.4,4.6,.12,.32,k=1);sec('vln','A4',2,4,.10,.32)
+line(['hn'],.8,'A3:.75 D4:1.1 E4:.4 F4:1.2 E4:.35 D4:.35 A4:1.05',.46,.64);arp(3.5,6,.25,'D3 A3 D4 F4 A4 D5',.34)
+swell('swell',6,2.0,.42)
+for t,d,lo,tb,hn,va,vl,v in [(6,2.7,'Bb1','Bb2 F3 D4','D4 F4','F4 Bb4','D5 F5',.52),(8.7,2.7,'F1','F2 C3 A3','F4 A4','A4 C5','F5 A5',.64),(11.4,2.7,'E2','E3 B3 G#4','G#4 B4','B4 E5','G#5 B5',.74),(14.1,2.65,'C2','C3 G3 E4','G4 C5','C5 E5','G5 C6',.72)]:
+    chord(t,d,v,v*.8,low=lo,tbn=tb,hn=hn,va=va,vln=vl);hit('bd',t,.7*v+.2);tm(kt(lo),t,v+.1);hit('soft',t,.5*v)
+line(['vln','vln2~12'],6.6,'D5:.5 F5:.5 Bb5:1.1',.42,.5);line(['tp'],9.2,'A4:.4 C5:.4 F5:1.4',.52,.58);line(['vln+12','fl+12'],11.9,'B4:.45 E5:.45 G#5:1.3 G5:1.4 E5:1.1',.58,.42)
+arp(11.4,14,.25,'E4 G#4 B4 E5 G#5 E5 B4 G#4',.30,'glk')
 
+AT=-7.7
 # ---- II. The cloud era. A slow country waltz in F, a little worn. Bar 1.5 s ----
 b=1.5
 for i,(lo,up) in enumerate([('F2','A3 C4 F4'),('C3','A3 C4 F4'),('D2','A3 D4 F4'),('A2','A3 D4 F4'),('G2','Bb3 D4 G4'),('D3','Bb3 D4 G4'),('C3','Bb3 E4 G4'),('G2','Bb3 C4 E4'),('Bb2','Bb3 D4 F4'),('A2','A3 C#4 G4')]):
