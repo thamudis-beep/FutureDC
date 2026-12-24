@@ -5,6 +5,7 @@
    metres and is converted once, on the CPU, in double precision.
    ============================================================ */
 import * as T from 'three';
+import {PHONE} from './satellite.js';
 export const RE=6371000;
 
 const EARTH_FS=`
@@ -82,7 +83,7 @@ void main(){
 
 export function makeSky({renderer,base,sunDir,sunE,lat,lon,az=0,altitude}){
   const scene=new T.Scene(), TL=new T.TextureLoader(), waits=[];
-  const load=(u,srgb)=>{let ok;waits.push(new Promise((a,b)=>{ok=a;}));const t=TL.load(base+u,()=>ok(),undefined,()=>ok());if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;};
+  const load=(u,srgb)=>{let ok;waits.push(new Promise((a,b)=>{ok=a;}));const t=TL.load(base+u,()=>{const i=t.image;if(PHONE&&i.width>2048){const c=document.createElement('canvas');c.width=2048;c.height=2048*i.height/i.width;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}ok();},undefined,()=>ok());if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;};
   const N=64,nd=new Uint8Array(N*N*N);{let s=9241;for(let i=0;i<nd.length;i++){s=(s*1664525+1013904223)>>>0;nd[i]=s>>>24;}}
   const noise=new T.Data3DTexture(nd,N,N,N);noise.format=T.RedFormat;noise.minFilter=noise.magFilter=T.LinearFilter;noise.wrapS=noise.wrapT=noise.wrapR=T.RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;
   const f=lat*Math.PI/180,l=lon*Math.PI/180,sf=Math.sin(f),cf=Math.cos(f),sl=Math.sin(l),cl=Math.cos(l);

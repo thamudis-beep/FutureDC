@@ -7,7 +7,7 @@
    ============================================================ */
 import * as T from 'three';
 import {makeSky,envMap,RE} from './earth.js';
-import {buildSat,materials,lidGeos,SLOTS,WL,WH,GAP,RH,RD,HX,HL} from './satellite.js';
+import {SHADOW,buildSat,materials,lidGeos,SLOTS,WL,WH,GAP,RH,RD,HX,HL} from './satellite.js';
 
 const ALT=930000, SUN=new T.Vector3(.22,.30,1).normalize(), SUN_E=5.2, SP=520, CY=-(RE+ALT);
 const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
@@ -94,8 +94,8 @@ export default base=>({
   build({renderer}){
     const scene=new T.Scene(),M=materials(),sky=makeSky({renderer,base,sunDir:SUN,sunE:SUN_E,lat:30,lon:56,az:25,altitude:ALT});
     const env=envMap(renderer,SUN,ALT);scene.environment=env;scene.environmentIntensity=1;
-    const sun=new T.DirectionalLight(0xfffaf2,SUN_E);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);scene.add(sun,sun.target);
-    const sunNear=new T.DirectionalLight(0x000000,1);sunNear.castShadow=true;sunNear.shadow.mapSize.set(4096,4096);scene.add(sunNear,sunNear.target);
+    const sun=new T.DirectionalLight(0xfffaf2,SUN_E);sun.castShadow=true;sun.shadow.mapSize.set(SHADOW,SHADOW);scene.add(sun,sun.target);
+    const sunNear=new T.DirectionalLight(0x000000,1);sunNear.castShadow=true;sunNear.shadow.mapSize.set(SHADOW,SHADOW);scene.add(sunNear,sunNear.target);
     const shine=new T.DirectionalLight(0x86a9d8,.35);shine.position.set(0,-1,.7);scene.add(shine);
     const key=new T.DirectionalLight(0xf2f5ff,1.7);key.position.set(.35,1,.2);scene.add(key);
 

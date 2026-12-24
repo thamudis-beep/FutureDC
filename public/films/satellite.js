@@ -10,7 +10,9 @@ import {mergeGeometries} from '../vendor/three/BufferGeometryUtils.js';
 export const WL=31,WH=18.5,GAP=6,RH=30,RD=9,HX=2,HL=11;
 let seed=5;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
-export const canvas=(w,h,fn,o={})=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=o.data?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;if(o.rep)t.repeat.set(...o.rep);t.anisotropy=o.an||8;return t;};
+/* a phone's browser kills a page that holds too much graphics memory: there, and only there, big textures and shadow maps are halved */
+export const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600, SHADOW=PHONE?2048:4096;
+export const canvas=(w,h,fn,o={})=>{const c=document.createElement('canvas'),k=PHONE&&w>=1024&&h>=1024?.5:1,x=c.getContext('2d');c.width=w*k;c.height=h*k;x.scale(k,k);fn(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=o.data?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;if(o.rep)t.repeat.set(...o.rep);t.anisotropy=o.an||8;return t;};
 
 export function materials(){
   const cellDraw=(rough)=>(x,w,h)=>{const n=12,s=w/n;x.fillStyle=rough?'rgb(0,46,0)':'#0a0b0e';x.fillRect(0,0,w,h);

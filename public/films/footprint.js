@@ -10,6 +10,7 @@ import {buildCloud,HOTEL,COLO,CLOUD} from './cloud.js';
 import {buildYard,yardMaterials} from './yard.js';
 import {buildNext,links,PLANT} from './next.js';
 import {makeSky,RE} from './earth.js';
+import {SHADOW} from './satellite.js';
 
 const GREY='#a3abba',AMBER='#e0a355',CYAN='#57c7dd';
 const THESIS=[{t:'Cloud era',c:GREY,rows:['Metro data center','Regional cloud campus','Grid power','4–8 kW rack density']},{t:'Today',c:AMBER,rows:['1 GW campus','BTM and grid power','~140 kW rack density']},{t:'AGI',c:CYAN,rows:['5–10 GW campuses + edge','Nuclear and orbital compute','1 MW rack density']}];
@@ -56,7 +57,7 @@ export default base=>({name:'Three stages of the data center',shots,exposure:1,b
     M.nickel=new T.MeshStandardMaterial({color:0xcfcac0,roughness:.34,metalness:1,vertexColors:true});
     M.lampH=new T.MeshBasicMaterial({color:new T.Color(1.6,1.0,.5)});M.pond=new T.MeshStandardMaterial({color:0x0c1518,roughness:.06,metalness:.1,vertexColors:true});
     M.winC=new T.MeshBasicMaterial({color:new T.Color(1.5,1.9,2.3)});M.tower=new T.MeshStandardMaterial({color:0xb9b2a6,roughness:.95,vertexColors:true});M.towerIn=new T.MeshStandardMaterial({color:0x5b564e,roughness:1,vertexColors:true,side:T.BackSide});
-    const light=(c,i,sz=4096)=>{const l=new T.DirectionalLight(new T.Color(...c),i);l.castShadow=true;l.shadow.mapSize.set(sz,sz);return l;};
+    const light=(c,i,sz=SHADOW)=>{const l=new T.DirectionalLight(new T.Color(...c),i);l.castShadow=true;l.shadow.mapSize.set(sz,sz);return l;};
     const places={};
     {const sunD=new T.Vector3(-.80,.23,.36).normalize(),air=makeAir({sun:sunD,zen:[.05,.15,.46],hor:[.80,.62,.50],glow:[3.0,1.45,.55],gnd:[.15,.13,.09],g1:.40,g2:1.2,disc:60,cloud:.9}),scene=new T.Scene();
       scene.environment=air.env(renderer);scene.environmentIntensity=.85;scene.fog=new T.FogExp2(new T.Color(.72,.56,.46),.00013);const sun=light([1,.70,.42],8.5);scene.add(sun,sun.target);
@@ -73,7 +74,8 @@ export default base=>({name:'Three stages of the data center',shots,exposure:1,b
     places.globe={scene:new T.Scene(),air:{sky:sky.scene,update(t,cam){renderer.getDrawingBufferSize(sz);const d=renderer.getPixelRatio();sky.update(t,cam,sz.x,sz.y,d);sky.starK.value=.2;sky.U.cityK.value=7;sky.U.moonK.value=5;const a=shots.find(s=>s.id==='infer'),b=shots.find(s=>s.id==='orbit'),k=Math.min(1,Math.max(0,(t-a.t0-.8)/2.5)),o=Math.min(1,Math.max(0,(t-b.t0-.3)/2));net.update(t,k*(1-.55*o),cam,sz.y,d);ai.set(o,t*.012);}},sunDir:sunG,vis:0};
     let c=places.cloud;
     const W={scene:c.scene,sky:c.air.sky,sun:c.sun,sunDir:c.sunDir,moving:false,ready:sky.ready,scenes:Object.values(places).flatMap(p=>[p.scene,p.air.sky]),sunVis:()=>c.vis,
-      cut(s){c=places[s.place];W.scene=c.scene;W.sky=c.air.sky;W.sun=c.sun;W.sunDir=c.sunDir;},
+      /* one shadow map for the whole film: it is redrawn at every cut that uses it, so the place on screen takes it from the last */
+      cut(s){c=places[s.place];if(s.shadow&&!c.sun.shadow.map){const from=Object.values(places).find(p=>p.sun&&p.sun.shadow.map);if(from){c.sun.shadow.map=from.sun.shadow.map;from.sun.shadow.map=null;}}W.scene=c.scene;W.sky=c.air.sky;W.sun=c.sun;W.sunDir=c.sunDir;},
       update(t,s,u,e,cam){c.air.update(t,cam);W.moving=false;if(c.c&&c.c.update)c.c.update(t);
         if(s.place==='today'){const h=s.id==='halls'?Math.min(1,Math.max(0,(t-s.t0-1.2)/3)):0,k=h*h*(3-2*h);c.c.lid.forEach(m=>{m.position.y=k*90;m.visible=k<.98;});W.moving=s.id==='halls'&&(h>0&&h<1||h!==c.h);c.h=h;}},dispose(){sky.noise.dispose();}};
     return W;

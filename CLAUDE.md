@@ -78,6 +78,9 @@ tags}`. Three or more camera points make a curve.
 - `world.cut(shot)` swaps the place before light and shadow are set. A shadow map is drawn once per shot unless the
   shot is `live` or the world says it is `moving`; anything moving in another shot must not cast.
 - Motion blur looks 1/96 s back. It must never look back across a cut (it did once: every cut flashed for one frame).
+- **Graphics memory is a budget.** The footprint film held 1.1 GB on an iPhone and Safari killed the page. One shadow map
+  is handed from place to place at the cut (never one each), and on phones only (`PHONE` in `satellite.js`) shadow maps,
+  large canvases and the Earth images are halved: about 280 MB. Desktop quality is not to be cut for the phone's sake.
 - Quality has four tiers and only steps down at a shot change. Reduce Motion never stops a film.
 - The music is the clock's partner: the score is written to the cue times. **Change a shot's length and the score must
   be re-timed and re-rendered**; the cues are listed at the top of each piece.
