@@ -262,7 +262,8 @@ export function createFilm(host,film){
     '<div class="film-start"><button class="film-play" data-a="start" aria-label="Play the film"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button><p class="film-load">Loading</p><p class="film-gpu">This browser is drawing without a graphics card, so the film will run slowly. Turn on hardware acceleration in the browser settings.</p></div>'+
     '<div class="film-bar"><button data-a="toggle" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5l12 7-12 7z"/><path class="pa" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>'+
     '<div class="film-track" role="slider" aria-label="Film position" tabindex="0">'+film.chapters.map((c,i)=>'<button class="film-ch" data-ch="'+i+'"><i><b></b></i><span>'+esc(c.n)+'</span></button>').join('')+'</div>'+
-    (film.music?'<button data-a="mute" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>':'')+
+    (film.music&&film.music.narrated?'<button class="film-nar" data-a="narrate" aria-label="Narration" aria-pressed="false"><span>Narration</span><i></i></button>':'')+
+    (film.music?'<button data-a="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>':'')+
     '<button data-a="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
   host.appendChild(ui); if(soft)ui.classList.add('soft');
   const $=q=>ui.querySelector(q),caps=$('.film-caps'),svg=$('.film-svg'),chEls=[...ui.querySelectorAll('.film-ch')];
@@ -293,15 +294,21 @@ export function createFilm(host,film){
 
   /* ---------------- playback ---------------- */
   let time=0,playing=false,started=false,ready=false,dead=false,raf=0,last=0,idle=0,held=false,slowN=0,slowT=0,ended=false;
-  const audio=film.music?new Audio():null; let muted=false,vol=0;
-  if(audio){audio.preload='auto';audio.src=film.music.src;try{muted=localStorage.getItem('film-muted')==='1';}catch(e){}}
-  const aT=()=>time+(film.music.offset||0);
-  function audioTick(dt){if(!audio)return;const tail=clamp((total-time)/(film.music.fadeOut||3)),goal=playing&&!muted?tail*(film.music.gain||.9):0;vol+=(goal-vol)*(1-Math.exp(-dt*(playing?5:9)));audio.volume=clamp(vol);
-    if(playing&&audio.readyState>1&&Math.abs(audio.currentTime-aT())>.22)audio.currentTime=aT();if(!playing&&!audio.paused&&vol<.01)audio.pause();}
-  function play(){if(!ready){started=true;return;}if(ended||time>=total-.05){time=0;ended=false;}started=true;playing=true;look.gy=look.gp=0;if(audio){audio.currentTime=aT();const p=audio.play();if(p)p.catch(()=>{});}sync();}
+  /* two complete mixes, the score alone and the score with a narrator, on the same clock: switching between them is a crossfade */
+  const mu=film.music,tracks=mu?[mu.src,mu.narrated].map(src=>src&&{src,a:null,vol:0}):[]; let muted=false,narrate=!!(mu&&mu.narrated);
+  const recall=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},keep=(k,v)=>{try{localStorage.setItem(k,v?'1':'0');}catch(e){}};
+  if(mu){muted=recall('film-muted')==='1';if(recall('film-narration')==='0')narrate=false;}
+  const track=()=>{const q=tracks[narrate?1:0];if(q&&!q.a){q.a=new Audio();q.a.preload='auto';q.a.src=q.src;q.a.volume=0;}return q;};track();
+  const aT=()=>time+(mu.offset||0),sound=()=>{const q=track();if(!q)return;q.a.currentTime=aT();const p=q.a.play();if(p)p.catch(()=>{});},hush=()=>tracks.forEach(q=>q&&q.a&&q.a.pause());
+  function audioTick(dt){if(!mu)return;const now=track(),tail=clamp((total-time)/(mu.fadeOut||3));
+    tracks.forEach(q=>{if(!q||!q.a)return;const goal=q===now&&playing&&!muted?tail*(mu.gain||.9):0;q.vol+=(goal-q.vol)*(1-Math.exp(-dt*(playing?5:9)));q.a.volume=clamp(q.vol);
+      if(q===now&&playing){if(q.a.readyState>1&&Math.abs(q.a.currentTime-aT())>.22)q.a.currentTime=aT();}else if(!q.a.paused&&q.vol<.01)q.a.pause();});}
+  function setNarration(v){narrate=v;keep('film-narration',v);if(playing)sound();sync();}
+  function setMuted(v){muted=v;keep('film-muted',v);sync();}
+  function play(){if(!ready){started=true;return;}if(ended||time>=total-.05){time=0;ended=false;}started=true;playing=true;look.gy=look.gp=0;if(mu)sound();sync();}
   function pauseIt(){playing=false;sync();}
-  function seek(t,keep){time=clamp(t,0,total-.01);ended=false;look.y=look.p=look.gy=look.gp=0;started=true;if(audio)audio.currentTime=aT();if(!keep)sync();}
-  function sync(){ui.classList.toggle('playing',playing);ui.classList.toggle('started',started);ui.classList.toggle('ready',ready);ui.classList.toggle('muted',muted);ui.classList.toggle('ended',ended);poke();}
+  function seek(t,still){time=clamp(t,0,total-.01);ended=false;look.y=look.p=look.gy=look.gp=0;started=true;if(mu)track().a.currentTime=aT();if(!still)sync();}
+  function sync(){ui.classList.toggle('playing',playing);ui.classList.toggle('started',started);ui.classList.toggle('ready',ready);ui.classList.toggle('muted',muted);ui.classList.toggle('narrated',narrate);if($('.film-nar'))$('.film-nar').setAttribute('aria-pressed',narrate);ui.classList.toggle('ended',ended);poke();}
   function poke(){idle=0;ui.classList.remove('quiet');}
   function loop(now){
     if(dead||held)return;raf=requestAnimationFrame(loop);const raw=last?(now-last)/1000:0;last=now;const dt=Math.min(raw,.25);
@@ -319,14 +326,14 @@ export function createFilm(host,film){
   on(host,'pointerleave',()=>{lean.gx=lean.gy=0;});
   on(cv,'pointermove',e=>{poke();if(e.pointerType==='mouse'){const r=cv.getBoundingClientRect();lean.gx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);lean.gy=clamp((e.clientY-r.top)/r.height*2-1,-1,1);}if(!drag||!started)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);if(drag.m>6){if(playing)pauseIt();look.gy-=dx*.004;look.gp=clamp(look.gp-dy*.003,-1.2,1.2);}});
   on(cv,'pointerup',()=>{if(drag&&drag.m<6&&ready){playing?pauseIt():play();}drag=null;});on(cv,'pointercancel',()=>{drag=null;});
-  on(ui,'click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='start')play();else if(a==='toggle')playing?pauseIt():play();else if(a==='mute'){muted=!muted;try{localStorage.setItem('film-muted',muted?'1':'0');}catch(x){}sync();}
+  on(ui,'click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='start')play();else if(a==='toggle')playing?pauseIt():play();else if(a==='mute')setMuted(!muted);else if(a==='narrate')setNarration(!narrate);
     else if(a==='full'){document.fullscreenElement?document.exitFullscreen():host.requestFullscreen&&host.requestFullscreen().catch(()=>{});}
     else if(b.dataset.ch){const c=film.chapters[+b.dataset.ch],r=b.getBoundingClientRect();seek(e.detail?c.t0+(c.t1-c.t0)*clamp((e.clientX-r.left)/r.width-.06):c.t0);if(!playing)play();}});
   on(ui,'pointermove',poke);
   on(window,'keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key===' '){e.preventDefault();playing?pauseIt():play();}
     else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=film.chapters.findIndex(c=>time>=c.t0&&time<c.t1),n=clamp(i+(e.key==='ArrowRight'?1:-1),0,film.chapters.length-1);seek(film.chapters[n].t0);}
-    else if(e.key==='m'&&audio){muted=!muted;sync();}else if(e.key==='f')$('[data-a=full]').click();});
-  on(document,'visibilitychange',()=>{last=0;if(document.hidden&&audio)audio.pause();else if(playing&&audio)audio.play().catch(()=>{});});
+    else if(e.key==='m'&&mu)setMuted(!muted);else if(e.key==='n'&&mu&&mu.narrated)setNarration(!narrate);else if(e.key==='f')$('[data-a=full]').click();});
+  on(document,'visibilitychange',()=>{last=0;if(!mu)return;if(document.hidden)hush();else if(playing)sound();});
   let rz=0;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!dead&&rt){alloc();if(!raf)draw(time);}},60);});ro.observe(host);
 
   /* everything is compiled, uploaded and drawn once behind the loading state: the first pass through the film never hitches */
@@ -340,7 +347,7 @@ export function createFilm(host,film){
     /* offline: stop the clock and draw one exact frame */
     render(t){held=true;cancelAnimationFrame(raf);time=t;started=true;ui.classList.add('started','ready','offline');draw(t);return {id:cur.id,calls:renderer.info.render.calls,tris:renderer.info.render.triangles};},
     get time(){return time;},get playing(){return playing;},get tier(){return tier;},
-    dispose(){if(dead)return;dead=true;cancelAnimationFrame(raf);offs.forEach(f=>f());ro.disconnect();if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
+    dispose(){if(dead)return;dead=true;cancelAnimationFrame(raf);offs.forEach(f=>f());ro.disconnect();tracks.forEach(q=>{if(q&&q.a){q.a.pause();q.a.removeAttribute('src');q.a.load();}});
       freeTargets();Object.values(M).forEach(m=>m.dispose());white.dispose();
       (world.scenes||[world.scene,world.sky]).forEach(s=>s&&s.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose();});}));if(world.dispose)world.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove();ui.remove();}};
 }

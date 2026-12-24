@@ -57,7 +57,7 @@ still slop.
   (`#stack/dc/0`, `/4`, `/7`) still open the matching film.
 - `public/films/engine.js` — `createFilm(host, film)`: renderer, camera, grade, captions, controls, music clock.
 - `public/films/space.js` with `satellite.js` (the craft; also `Bag`, the geometry batcher, and `canvas`),
-  `earth.js` (Earth, air, stars, orbit tracks), `stars.json`, `space.mp3`.
+  `earth.js` (Earth, air, stars, orbit tracks), `stars.json`, `space.mp3`, `space-narrated.mp3`.
 - `public/films/footprint.js` with `land.js` (sky, terrain, materials in metres, instancing, traffic, trees),
   `cloud.js` (the city and the regional campus), `campus.js` (the 1 GW campus), `hall.js` (both hall interiors),
   `next.js` (the nuclear campus; hubs and arcs on the globe), `yard.js` (robots, cars, trucks, drones),
@@ -65,6 +65,7 @@ still slop.
 - `public/vendor/three/` — three.js r188 as ES modules, through the import map. `public/vendor/fonts/`.
 - `public/credits.txt` — licences. Keep it true when an asset changes.
 - `tools/score/` — `orchestra.py` renders a piece (`space.py`, `footprint.py`) from CC0 samples.
+- `tools/narration/` — `narrate.py` reads a script (`space.py`) with Kokoro-82M and mixes it over the score.
 - `tools/bench/` — the test bench. Copy `dev.html` to `public/_dev.html` to use it; it must never be committed there.
 
 ## The engine
@@ -90,6 +91,13 @@ the mast. The casings dock once and stay. Laser links are real beams between nam
 them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-synchronous band leads, Starlink is
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
+**Narration** (this film only; the other film is music alone). An American voice, never British: "this is American
+technology fair and square". Calm nature-documentary writing that explains what is on screen. The argument is the user's:
+not a campus in space, closer than people think, the parts are mostly solved and here is what they are, no harder than
+Starlink, pilots in 2027, thousands as Starship flies more often. Opinions are worded as opinions ("we think"), plans as
+plans. `space-narrated.mp3` is the score and the voice in one mix; the Narration switch crossfades to `space.mp3`. The
+lines and their times are in `tools/narration/space.py`; change a shot and they must be re-timed.
+
 ## Three stages of the data center
 
 SIMPLE · ONE IDEA AT A TIME · NO DUMB WORDING. Three full-size places in metres, never models on a table.
@@ -112,7 +120,7 @@ illustrative.
 ## Visual language
 
 Dark, serious, photographic. Type sits on the picture, not in cards. Era colours are fixed: grey past, amber today,
-cyan future. Not: neon, glass panels, fake readouts, colour names in captions, narration, lens dirt.
+cyan future. Not: neon, glass panels, fake readouts, colour names in captions, narration as on-screen text, lens dirt.
 
 ---
 

@@ -88,7 +88,7 @@ const shots=[
 export default base=>({
   name:'Orbital compute', shots, flight, exposure:1.5, bloom:.05, sat:1.16, near:.1, far:40000, skyNear:.001, skyFar:1000,
   poster:7.5,
-  music:{src:base+'films/space.mp3',gain:.85,fadeOut:.6},
+  music:{src:base+'films/space.mp3',narrated:base+'films/space-narrated.mp3',gain:.85,fadeOut:.6},
   shadow:[0,0,0,40], shadowNear:[2.3,1,.4,7.6], lens:1.5,
   chapters:[{n:'Approach',at:'night'},{n:'Satellite',at:'sat'},{n:'Compute',at:'rack'},{n:'Solar',at:'wings'},{n:'Radiator',at:'sheet'},{n:'Laser links',at:'laser'},{n:'Constellation',at:'string'},{n:'Orbits',at:'orbits'},{n:'One gigawatt',at:'gw'}],
   build({renderer}){
