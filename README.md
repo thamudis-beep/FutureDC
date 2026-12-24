@@ -1,46 +1,19 @@
 # Future of the Data Center
 
-An interactive, coded presentation for an investor audience. It replaces a
-PowerPoint.
+Two films drawn live in the browser with three.js, each with its own orchestral score, and a landing page that opens
+them.
 
-**The site is one file: `public/index.html`.** No build step, no framework, no
-bundler. It carries its own CSS, its own SVG diagram engine, its own canvas
-pixel field, its embedded map geometry, and one WebGL scene. The only things it
-loads from outside are Geist and IBM Plex Mono from Google Fonts, `public/img/`,
-and `public/vendor/three.min.js` — vendored, and fetched only when one of the
-two 3D topics is opened.
+| Route        | Film                             |
+|--------------|----------------------------------|
+| `#footprint` | Three stages of the data center  |
+| `#space`     | Orbital compute                  |
 
-## Run
+`public/` is the whole site: static files, no build step, no bundler. The films are ES modules, so open it through a
+server, not from `file://`.
 
 ```bash
 npm run dev      # serves public/ on http://localhost:3000
 ```
 
-Or just open `public/index.html` in a browser — every route works from
-`file://`, including the 3D topic, which loads three.js by relative path.
-
-## Views
-
-Three views, hash-routed.
-
-| Route             | View                                                  |
-|-------------------|-------------------------------------------------------|
-| `#` (default)     | Home — title, CTA, two cards previewing real content   |
-| `#matrix`         | The Atlas — the stack down Y, time across X            |
-| `#stack/<layer>`  | Inside the Data Center — a layer's topics              |
-| `#stack/<layer>/<n>` | one topic and its diagram                           |
-
-Layers, bottom to top: Power (6 topics) · Compute (7) · Data Center (7) ·
-Applications (3).
-
-## Deploy
-
-Vercel serves `public/` as a static directory — see `vercel.json`. Production
-tracks `master`; pushing to it deploys. Bump the version tag in the footer
-(`.ver`) on every deploy so a stale cache is obvious.
-
-## Editing
-
-`CLAUDE.md` is the standard this page is held to — what counts as slop, how
-diagrams are built, how to verify by screenshot before claiming anything works.
-Read it before changing the page.
+Production tracks `master` on Vercel. How the films are built, and how to test them, is in `CLAUDE.md`. Licences are
+in `public/credits.txt`.
