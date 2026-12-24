@@ -47,10 +47,11 @@ PC={'crash':[one('to/package/samples/cymbal/crash1.mp3'),one('to/package/samples
 # seat on the stage: pan (-1..1), distance (0 near .. 1 far), level
 SEAT={'vln':(-.5,.25,1.),'vln2':(-.18,.32,.9),'va':(.2,.3,.85),'vc':(.42,.28,1.05),'spic':(.38,.22,.62),'cb':(.62,.4,1.15),'hn':(-.32,.62,1.),'tp':(.18,.6,.92),'tbn':(.36,.66,1.),'tba':(.5,.68,1.),
  'fl':(-.12,.45,.6),'ob':(.06,.45,.55),'cl':(-.06,.5,.62),'bn':(.12,.5,.6),'harp':(-.62,.35,.8),'glk':(-.4,.6,.34),'timp':(.05,.7,1.25),'troll':(.05,.7,1.),'pzv':(-.4,.3,.5),'pzc':(.4,.3,.6),'perc':(0.,.75,1.)}
+AT=0.   # a piece may set this: everything after it sounds that many seconds later (or, negative, earlier) than written
 T=int(LEN*SR);DRY=np.zeros((T,2),np.float32);WET=np.zeros((T,2),np.float32);cnt=0
 def mix(a,t,g,seat):
     global cnt;cnt+=1
-    pan,far,lv=SEAT[seat];i=int(t*SR)
+    pan,far,lv=SEAT[seat];i=int((t+AT)*SR)
     if i<0:a=a[-i:];i=0
     a=a[:max(0,T-i)]
     if not len(a):return

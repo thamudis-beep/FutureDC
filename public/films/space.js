@@ -11,7 +11,7 @@ import {SHADOW,buildSat,materials,lidGeos,SLOTS,WL,WH,GAP,RH,RD,HX,HL} from './s
 
 const ALT=930000, SUN=new T.Vector3(.22,.30,1).normalize(), SUN_E=5.2, SP=520, CY=-(RE+ALT);
 const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-export const H=24;                                   /* the sunrise: the music's first tutti lands here */
+export const H=13;                                   /* the sunrise: the music's first tutti lands here */
 
 /* over the ground: deg back from the satellite toward night, km to the side, km up */
 const over=(back,side,km)=>{const a=back*Math.PI/180,b=side*1000/RE,r=RE+km*1000;return [r*Math.sin(b),CY+r*Math.cos(b)*Math.cos(a),-r*Math.cos(b)*Math.sin(a)];};
@@ -26,9 +26,8 @@ const skim=(back,side,km,limb)=>{const p=over(back,side,km),P=new T.Vector3(...p
 
 const flight=[
   /* night */
-  {t:0,      ...skim(55,-420,205,3),  fov:46, exp:6.5, roll:.10, bloom:.06, sway:1.6},
-  {t:9,      ...skim(49,-120,215,5),  exp:6.5, roll:-.10},
-  {t:17,     ...skim(42.5,180,250,6), exp:6, roll:-.05},
+  {t:0,      ...skim(49.5,-150,212,5), fov:46, exp:6.5, roll:.07, bloom:.06, sway:1.6},
+  {t:6.5,    ...skim(42.5,180,250,6), exp:6.2, roll:-.07},
   {t:H,      ...skim(36.4,60,330,6),  exp:4, roll:.03},
   /* the sun is up; hold it, then dive for the string */
   {t:H+4,    ...skim(31,0,440,4),     exp:1.5, roll:.02},
@@ -66,14 +65,14 @@ const flight=[
   /* the planet */
   {t:H+110,  p:[300000,900000,-60000], q:O, up:[.2,.9,0], fov:38, exp:1.05, sway:.5},
   {t:H+116,  p:P1.p, q:P1.q, up, fov:26, exp:1.25, sway:.3},
-  {t:H+122,  p:planet(5.5,-.62).p, q:P1.q, up, fov:26, exp:1.3},
-  {t:H+127,  p:P2.p, q:P2.q, up, fov:26},
-  {t:H+138,  p:P3.p, q:P3.q, up, fov:26}
+  {t:H+128,  p:planet(5.5,-.74).p, q:planet(5.5,-.74).q, up, fov:26, exp:1.3},
+  {t:H+133,  p:P2.p, q:P2.q, up, fov:26},
+  {t:H+144,  p:P3.p, q:P3.q, up, fov:26}
 ];
 
 const SPAN={a:[-(GAP+WL),-WH/2-1.4,.4],b:[GAP+WL,-WH/2-1.4,.4],l:'75 m · 246 ft',side:1}, TALL={a:[0,-RH/2,RD/2+1.1],b:[0,RH/2,RD/2+1.1],l:'30 m · 98 ft',side:-1,f:.86,off:58};
 const shots=[
-  {id:'night', dur:H, cap:{t:'Enter the world of orbital compute',big:1,at:'cc',in:4,out:H-13}, fadeIn:3},
+  {id:'night', dur:H, cap:{t:'Enter the world of orbital compute',big:1,at:'cc',in:1.4,out:H-4}, fadeIn:1.8},
   {id:'dawn',  dur:19},
   {id:'sat',   dur:12, cap:{t:'AI satellite',in:1.6}, dims:[{...SPAN,in:3},{...TALL,in:4}]},
   {id:'rack',  dur:21.5, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:1}},
@@ -81,13 +80,13 @@ const shots=[
   {id:'sheet', dur:12, cap:{t:'Deployable liquid radiator',d:'Rejects heat into the vacuum of space.',in:1.5}},
   {id:'laser', dur:17, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:1.6}},
   {id:'string',dur:10, cap:{t:'Data center constellation',d:'Satellites fly in tight formation, pooling their compute into one AI workload.',rows:[['Cluster','~10 satellites'],['Between them','~10 Tb/s'],['Backhaul','Laser links']],in:1.2}},
-  {id:'orbits',dur:18, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:7}},
+  {id:'orbits',dur:24, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:7}},
   {id:'gw',    dur:14, cap:{at:'cr',sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],in:1.6,step:1.3}, fadeOut:2.6}
 ];
 
 export default base=>({
   name:'Orbital compute', shots, flight, exposure:1.5, bloom:.05, sat:1.16, near:.1, far:40000, skyNear:.001, skyFar:1000,
-  poster:7.5,
+  poster:4,
   music:{src:base+'films/space.mp3',gain:.85,fadeOut:.6},
   shadow:[0,0,0,40], shadowNear:[2.3,1,.4,7.6], lens:1.5,
   chapters:[{n:'Approach',at:'night'},{n:'Satellite',at:'sat'},{n:'Compute',at:'rack'},{n:'Solar',at:'wings'},{n:'Radiator',at:'sheet'},{n:'Laser links',at:'laser'},{n:'Constellation',at:'string'},{n:'Orbits',at:'orbits'},{n:'One gigawatt',at:'gw'}],
