@@ -100,9 +100,9 @@ lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
 **Narration** (this film only; the other film is music alone). An American voice, never British: "this is American
 technology fair and square". Calm nature-documentary writing that explains what is on screen. The argument is the user's:
-not a campus in space, closer than people think, the parts are mostly solved and here is what they are, no harder than
-Starlink, pilots in 2027, thousands as Starship flies more often. Opinions are worded as opinions ("we think"), plans as
-plans. `space-narrated.mp3` is the score and the voice in one mix; the Narration switch crossfades to `space.mp3`. The
+not a campus in space, and **one satellite is not a data center**: about ten, linked by laser and working as one, are;
+closer than people think, the parts are mostly solved and here is what they are, no harder than Starlink, pilots in 2027,
+thousands as Starship flies more often. Opinions are worded as opinions ("we think"), plans as plans. `space-narrated.mp3` is the score and the voice in one mix; the Narration switch crossfades to `space.mp3`. The
 lines and their times are in `tools/narration/space.py`; change a shot and they must be re-timed.
 
 ## Three stages of the data center
