@@ -5,7 +5,7 @@ Music
   Played by samples of VSCO 2 Community Edition, Versilian Studios / Samuel Gossner and contributors (CC0 1.0).
 
 Narration
-  Spoken by a synthetic voice, Kokoro-82M by hexgrad (Apache License 2.0), through kokoro-onnx (MIT).
+  Spoken by a synthetic voice, Qwen3-TTS by Alibaba Cloud (Apache License 2.0). It is not a real person's voice.
 
 Earth
   NASA Blue Marble, Black Marble, water mask and cloud imagery (public domain).
