@@ -78,7 +78,14 @@ tags}`. Three or more camera points make a curve.
 
 - `world.cut(shot)` swaps the place before light and shadow are set. A shadow map is drawn once per shot unless the
   shot is `live` or the world says it is `moving`; anything moving in another shot must not cast.
+- A shot with `views` is a split frame: one camera per place, `open` / `from` name the panel that widens at the end or
+  narrows at the start. A panel is a window on its place's full picture, so its pose at the join must equal the
+  neighbouring shot's; it is not counted when quality is judged.
+- Speed is 1×, 1.5× or 2× (`film-rate` is remembered); the music plays at the same rate.
 - Motion blur looks 1/96 s back. It must never look back across a cut (it did once: every cut flashed for one frame).
+- **Graphics memory is a budget.** The footprint film held 1.1 GB on an iPhone and Safari killed the page. One shadow map
+  is handed from place to place at the cut (never one each), and on phones only (`PHONE` in `satellite.js`) shadow maps,
+  large canvases and the Earth images are halved: about 280 MB. Desktop quality is not to be cut for the phone's sake.
 - Quality has four tiers and only steps down at a shot change. Reduce Motion never stops a film.
 - The music is the clock's partner: the score is written to the cue times. **Change a shot's length and the score must
   be re-timed and re-rendered**; the cues are listed at the top of each piece.
@@ -102,8 +109,11 @@ lines and their times are in `tools/narration/space.py`; change a shot and they 
 
 SIMPLE · ONE IDEA AT A TIME · NO DUMB WORDING. Three full-size places in metres, never models on a table.
 
-- **Opening** — the title, then the three stages one by one, each over its own place. The close brings the three
-  columns back. Every column has the same rows; rack density always last.
+- **All three first, then one at a time.** The user: "show all together ... then you clearly delineate the 3 stages"; cutting
+  straight from place to place "killed that clarity". The film opens on a split frame, the three places live side by side
+  (stacked on an upright phone), and names them one by one with their rows. Each stage opens out of its own panel to fill
+  the screen; between stages the frame closes back to the three (`to-today`, `to-agi`). The close is the same frame.
+  Every column has the same rows; rack density always last. The marker top right always says which stage you are in.
 - **Cloud** — blue hour, one overview only: carrier hotel, colocation facility, regional cloud campus. 4–8 kW. No
   separate stops for the metro sites or the power.
 - **Today** — late sun. The user's site plan: 1400 × 900 m, four buildings of four halls, 34 × 35 MW gas turbines, a

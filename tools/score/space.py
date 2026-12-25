@@ -1,15 +1,16 @@
 """Orbital compute. An original piece, late-Romantic, after Mahler.
-Cues: 24.0 sunrise | 38.5 fly-by | 43 satellite | 55 compute | 71.3-73 casings dock | 76.5 solar |
-      103 laser | 111 along the beam | 120 constellation | 140 the planet | 150.1 151.4 152.7 154 the four figures."""
-LEN=164.0
+Cues: 13 sunrise | 27.5 fly-by | 32 satellite | 44 compute | 60.3-62 casings dock | 65.5 solar | 92 laser |
+      100 along the beam | 109 constellation | 129 the planet | 145.1 146.4 147.7 149 the four figures.
+Bar times below are as first written; AT moves each part to the film's cut (sections I-VIII 11 s earlier, the end 5 s)."""
+LEN=159.0
 
 # ---- I. Night. C sharp minor; a lone trumpet over a pedal ----
-for t,d,a,b in [(0,8.4,.14,.26),(8,8.4,.26,.32),(16,5.6,.32,.62)]:
+AT=-11.
+for t,d,a,b in [(11,5.4,.18,.32),(16,5.6,.32,.62)]:
     sec('cb','C#2',t,d,a,b,k=1);sec('vc','C#3',t,d,a*.9,b*.9);
-sec('vln','G#4',9,8,.10,.20);sec('va','E4',11,6,.12,.24,k=1)
-triplet(['tp'],'G#4',1.6,'C#5',2.5,.50);triplet(['tp'],'G#4',5.0,'E5',2.7,.56);triplet(['tp'],'C#5',8.7,'G#5',2.3,.66)
-line(['tp'],11.72,'F#5:.55 E5:.55 D#5:1.5 C#5:2.4',.58,.40)
-for i,t in enumerate([6,8,10,12,14,16]):hit('bdp',t,.22+.03*i);tm('C#3',t,.30+.03*i)
+sec('vln','G#4',11.6,5.4,.10,.20);sec('va','E4',12,5,.12,.24,k=1)
+triplet(['tp'],'G#4',11.7,'C#5',2.1,.54);triplet(['tp'],'C#5',15.0,'G#5',1.9,.66)
+for i,t in enumerate([11.2,12.6,14,15.5]):hit('bdp',t,.24+.04*i);tm('C#3',t,.32+.04*i)
 chord(13.9,3.1,.26,.38,tbn='C#3 G#3',hn='E4 C#4');chord(17,2.5,.38,.52,low='A1',tbn='E3 A3',hn='C#4 E4');chord(19.5,2.0,.52,.68,low='F#2',tbn='F#3 A3',hn='C#4 F#4',va='A4')
 chord(21.5,2.45,.66,.98,low='G#1',tbn='G#2 D#3 C4',hn='D#4 F#4 G#4',va='C5',tba='G#1')
 for i,t in enumerate([20.2,21.5,22.3,23.1]):triplet(['hn','tp'] if i>1 else ['hn'],'G#4',t,'G#4' if i<3 else 'C5',.35 if i<3 else .22,.55+.11*i,sp=.17 if i<3 else .15)
@@ -66,18 +67,20 @@ for t,d,lo,tb,hn,va,a,b in [(111,2.5,'A1','E3','C4 E4','C5 E5',.34,.46),(113.5,2
 line(['vln','vln2~12'],111,'E5:1 A5:1.5 G5:.5 F5:1 A5:1 G5:.5 F#5:1 D5:.5 E5:.25 F#5:.25 A5:.75 B5:.4 C6:.2 D#6:.15',.48,.9);line(['hn'],111.5,'A3:.5 C4:.5 E4:1 C4:.5 F4:1.5 A4:.5 F#4:2 B4:1.9',.55,.9);note('troll','B2',117.6,2.4,.2,.8);swell('swell',120,1.8,.55)
 
 # ---- VIII. The constellation, and out to the whole planet. C major ----
-hit('crash',120,.7);hit('bd',120,.8);hit('bd',130,.6);hit('crash',140,1.);hit('bd',140,1.1);hit('bd',143,.6)
+hit('crash',120,.7);hit('bd',120,.8);hit('bd',130,.6);hit('crash',140,1.);hit('bd',140,1.1);hit('bd',143,.6);hit('bd',147,.5);hit('bd',149,.7)
 H=[(120,3,'C2','G2 E3 C4','G4 E4','E5 C5',.74),(123,2,'B1','G2 D3 B3','G4 D4','D5 B4',.68),(125,3,'A1','A2 E3 C4','E4 A4','E5 C5',.70),(128,2,'F1','F2 C3 A3','F4 C4','C5 F5',.72),(130,2,'F1','F2 C3 A3','F4 A4','F5 C5',.70),(132,2,'G1','G2 D3 B3','G4 B4','D5 G5',.76),(134,2,'A1','A2 E3 C4','A4 C5','E5 A5',.82),(136,2,'A1','F2 C3 A3','A4 C5','F5 A5',.88),(138,2,'Bb1','Bb2 F3 D4','Bb4 D5','F5 Bb5',.95),
-   (140,3,'C2','C3 G3 E4','E4 G4 C5','G5 E5',1.),(143,2,'E2','C3 G3 E4','E4 G4 C5','G5 C5',.96),(145,1,'F2','F2 C3 A3','F4 A4','F5 C5',.90),(146,1,'D2','D3 A3 F4','D4 F4','F5 A4',.82),(147,1,'E2','E3 B3 E4','E4 A4','E5 B4',.72)]
+   (140,3,'C2','C3 G3 E4','E4 G4 C5','G5 E5',1.),(143,2,'E2','C3 G3 E4','E4 G4 C5','G5 C5',.96),(145,2,'F1','F2 C3 A3','F4 A4','F5 C5',.86),(147,2,'G1','G2 D3 B3','G4 B4','D5 G5',.91),(149,2,'A1','A2 E3 C4','A4 C5','E5 A5',.95),
+   (151,1,'F2','F2 C3 A3','F4 A4','F5 C5',.90),(152,1,'D2','D3 A3 F4','D4 F4','F5 A4',.82),(153,1,'E2','E3 B3 E4','E4 A4','E5 B4',.72)]
 for t,d,lo,tb,hn,va,v in H:chord(t,d*.985,v,v*.94,low=lo,tbn=tb,hn=hn,va=va,tba=lo)
 line(['vln+12','vln2','tp'],120,'G4:2 E4:1 D4:1 G4:1 C5:2 B4:1 A4:1 C5:1 A4:1 C5:1 B4:1 D5:1 C5:1 E5:1 C5:1 F5:1 D5:1 F5:1',.76,.96)
-line(['vln+12','vln2+12','tp','fl+12'],140,'C5:2 D5:.5 E5:.5 G5:2 F5:.5 E5:.5 D5:1 B4:.95',1.,.74)
-for t,a,b in [(121.6,'C4','G4'),(126.6,'E4','C5'),(131.0,'C4','F4'),(133.0,'D4','G4'),(135.0,'E4','A4'),(137.0,'F4','C5'),(139.0,'F4','Bb4'),(141.4,'G4','C5'),(143.9,'G4','E5')]:triplet(['hn'],a,t,b,.55,.80 if t<130 else .92,sp=.14)
-for t,n in [(120,'C3'),(123,'B2'),(125,'A2'),(128,'F2'),(130,'F2'),(132,'G2'),(134,'A2'),(136,'A2'),(138,'Bb2'),(140,'C3'),(140.33,'G2'),(140.66,'C3'),(141.5,'G2'),(143,'E3'),(145,'F2')]:tm(n,t,.62 if t<136 else .92)
+line(['vln+12','vln2+12','tp','fl+12'],140,'C5:2 D5:.5 E5:.5 G5:2 A4:1 C5:.5 F5:.5 D5:1 G5:1 E5:1 A5:1 F5:.5 E5:.5 D5:1 B4:.95',1.,.80)
+for t,a,b in [(121.6,'C4','G4'),(126.6,'E4','C5'),(131.0,'C4','F4'),(133.0,'D4','G4'),(135.0,'E4','A4'),(137.0,'F4','C5'),(139.0,'F4','Bb4'),(141.4,'G4','C5'),(143.9,'G4','E5'),(146.58,'F4','G4'),(148.58,'G4','C5')]:triplet(['hn'],a,t,b,.55,.80 if t<130 else .92,sp=.14)
+for t,n in [(120,'C3'),(123,'B2'),(125,'A2'),(128,'F2'),(130,'F2'),(132,'G2'),(134,'A2'),(136,'A2'),(138,'Bb2'),(140,'C3'),(140.33,'G2'),(140.66,'C3'),(141.5,'G2'),(143,'E3'),(145,'F2'),(147,'G2'),(148.5,'G2'),(149,'A2'),(151,'F2')]:tm(n,t,.62 if t<136 else .92)
 note('troll','C3',137.6,2.4,.3,.98);swell('swell',140,2.4,.7)
 arp(120,130,.25,'C3 G3 C4 E4 G4 C5 G4 E4',.42)
 
 # ---- IX. The arithmetic: three steps and the arrival. A major ----
+AT=-5.
 chord(148,2.05,.26,.42,low='E2',va='G#4 D5',vln='B4 E5');note('troll','E3',148,6.0,.12,.92)
 for t,d,lo,tb,hn,va,vl,v in [(150.1,1.28,'F#1','F#2 C#3 A3','C#4 F#4','A4 C#5','F#5 A5',.60),(151.4,1.28,'D2','D3 A3 F#4','D4 A4','A4 D5','F#5 D6',.74),(152.7,1.27,'E2','E3 B3 G#4','E4 B4','B4 E5','G#5 E6',.90)]:chord(t,d,v,v*1.04 if v<.9 else 1.,low=lo,tbn=tb,hn=hn,va=va,vln=vl,tba=lo);hit('bd',t,.55*v);tm({'F#1':'F#2','D2':'D3','E2':'E3'}[lo],t,v)
 swell('swell',154,2.6,.8);swell('snr',154,2.6,.35);hit('crash',154,1.1);hit('bd',154,1.2)
