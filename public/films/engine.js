@@ -5,6 +5,8 @@
    dip to black; captions and dimension lines hang on the shots.
    Everything on screen is a function of film time, so any frame can
    be reached by scrubbing and rendered offline exactly the same.
+   The one exception is a shot with a `clip`: footage, played by YouTube's own player
+   beside its caption. If the player cannot start, the film goes on without it.
 
    Each frame: the sky, then the hardware, into one HDR target
    (4x MSAA) → ambient occlusion at half size → depth of field →
@@ -234,7 +236,8 @@ export function createFilm(host,film){
   let frameNo=0;
   function draw(t){
     if(!rt)alloc();
-    const s=shotAt(t),fresh=s!==cur;renderer.info.reset();
+    const s=shotAt(t),fresh=s!==cur;renderer.info.reset();ui.classList.toggle('in-clip',!!s.clip);
+    if(s.clip){renderer.setRenderTarget(null);renderer.setClearColor(0,1);renderer.clear();chrome(t,s);return;}
     if(s.views)split(t,s,fresh);else{view(t,s,fresh,null,1);cur=s;}
     chrome(t,s);
   }
@@ -280,7 +283,7 @@ export function createFilm(host,film){
 
   /* ---------------- captions, dimensions, controls: DOM over the picture ---------------- */
   const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const ui=document.createElement('div');ui.className='film-ui'+(RM?' rm':'');
+  const ui=document.createElement('div'),$0=q=>ui.querySelector(q);ui.className='film-ui'+(RM?' rm':'')+(film.cover?' cover':'');
   ui.innerHTML='<svg class="film-svg" aria-hidden="true"></svg><div class="film-caps"></div>'+
     '<div class="film-start"><button class="film-play" data-a="start" aria-label="Play the film"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button><p class="film-load">Loading</p><p class="film-gpu">This browser is drawing without a graphics card, so the film will run slowly. Turn on hardware acceleration in the browser settings.</p></div>'+
     '<div class="film-bar"><button data-a="toggle" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5l12 7-12 7z"/><path class="pa" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>'+
@@ -290,6 +293,7 @@ export function createFilm(host,film){
     (film.music?'<button data-a="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>':'')+
     '<button data-a="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
   if(film.stages)ui.insertAdjacentHTML('beforeend','<nav class="film-stages" aria-label="Stages">'+film.stages.map(x=>'<button data-a="stage" data-at="'+x.at+'" style="--e:'+x.c+'">'+esc(x.n)+'</button>').join('')+'</nav>');
+  if(film.cover)$0('.film-start').insertAdjacentHTML('afterbegin','<h1>'+esc(film.cover)+'</h1>');
   host.appendChild(ui); if(soft)ui.classList.add('soft');
   const $=q=>ui.querySelector(q),caps=$('.film-caps'),svg=$('.film-svg'),chEls=[...ui.querySelectorAll('.film-ch')],rateEls=[...ui.querySelectorAll('.film-rate button')],stEls=[...ui.querySelectorAll('.film-stages button')];
   film.chapters.forEach((c,i)=>{const a=shots.find(s=>s.id===c.at),n=film.chapters[i+1],b=n&&shots.find(s=>s.id===n.at);c.t0=a.t0;c.t1=b?b.t0:total;chEls[i].style.flexGrow=c.t1-c.t0;});
@@ -297,7 +301,7 @@ export function createFilm(host,film){
   const capEls=shots.map(s=>{if(!s.cap)return null;const c=s.cap,d=document.createElement('div');d.className='film-cap '+(c.at||'bl')+(c.big?' big':'');
     const era=x=>'<section style="--e:'+x.c+'"><h2>'+esc(x.t)+'</h2>'+x.rows.map(q=>'<p>'+esc(q)+'</p>').join('')+'</section>';
     d.innerHTML=(c.era?era(c.era):'')+(c.eras?c.eras.map(era).join(''):'')+(c.t?'<h2>'+esc(c.t)+'</h2>':'')+(c.d?'<p>'+esc(c.d)+'</p>':'')+(c.rows?'<dl>'+c.rows.map(r=>'<div>'+(r[2]?'<s style="background:'+r[2]+'"></s>':'')+'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join('')+'</dl>':'')+(c.sum?'<ul>'+c.sum.map(r=>'<li><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></li>').join('')+'</ul>':'');
-    caps.appendChild(d);return {d,big:!!c.big,items:c.sum?[...d.querySelectorAll('li')]:c.eras?[...d.querySelectorAll('section')]:null};});
+    caps.appendChild(d);return {d,big:!!c.big,rows:c.rows&&c.rows.some(r=>r[3])?[...d.querySelectorAll('dl div')]:null,items:c.sum?[...d.querySelectorAll('li')]:c.eras?[...d.querySelectorAll('section')]:null};});
   const titles=shots.filter(s=>s.title).map(s=>{const d=document.createElement('div');d.className='film-cap cc big';d.innerHTML='<h2>'+esc(s.title.t)+'</h2>';caps.appendChild(d);return {s,d};});
   const NS='http://www.w3.org/2000/svg',el=(k,a)=>{const n=document.createElementNS(NS,k);for(const x in a)n.setAttribute(x,a[x]);return n;};
   const dims=[];shots.forEach(s=>(s.dims||[]).forEach(d=>{const g=el('g',{opacity:0}),l=el('line',{}),a=el('line',{}),b=el('line',{}),t=el('text',{'text-anchor':'middle'});t.textContent=d.l;g.append(l,a,b,t);svg.appendChild(g);dims.push({s,d,g,l,a,b,t,A:v3(d.a),B:v3(d.b)});}));
@@ -308,7 +312,7 @@ export function createFilm(host,film){
     const a=t-s.t0,b=s.t1-t,cw=host.clientWidth,ch=host.clientHeight;
     if(film.stages){let k=-1;if(!s.views)film.stages.forEach((x,i)=>{if(shots.find(q=>q.id===x.at).t0<=s.t0)k=i;});stEls.forEach((x,i)=>x.classList.toggle('on',i===k));ui.classList.toggle('in-stage',k>=0);}
     capEls.forEach((c,i)=>{if(!c)return;const on=shots[i]===s,del=shots[i].cap.in??.7,o=on?Math.min(smooth((a-del)/.8),smooth(((shots[i].cap.out?shots[i].cap.out-a:b)-.15)/(c.big?1.4:.55))):0;c.d.style.opacity=o;c.d.style.visibility=o>0?'visible':'hidden';
-      c.d.style.transform=RM?'none':'translateY('+((1-smooth((a-del)/1.1))*10).toFixed(2)+'px)';if(c.items)c.items.forEach((x,k)=>x.style.opacity=on?smooth((a-del-.5-k*(shots[i].cap.step??1.2))/.7):0);});
+      c.d.style.transform=RM?'none':'translateY('+((1-smooth((a-del)/1.1))*10).toFixed(2)+'px)';if(c.rows)c.rows.forEach((x,k)=>x.style.opacity=on?smooth((a-(shots[i].cap.rows[k][3]||0))/.7):0);if(c.items)c.items.forEach((x,k)=>x.style.opacity=on?smooth((a-del-.5-k*(shots[i].cap.step??1.2))/.7):0);});
     titles.forEach(({s:q,d})=>{const o=q===s?Math.min(smooth((a-q.title.in)/.8),smooth((q.title.out-a)/1)):0;d.style.opacity=o;d.style.visibility=o>0?'visible':'hidden';});
     dims.forEach(m=>{const del=m.d.in??1.2,o=m.s===s?Math.min(smooth((a-del)/.4),smooth((b-.2)/.5)):0;m.g.setAttribute('opacity',o.toFixed(3));if(!o)return;
       const k=smooth((a-del)/1.3),fp=m.d.f??.5;n1.lerpVectors(m.A,m.B,.5-.5*k).project(camera);n2.lerpVectors(m.A,m.B,.5+.5*k).project(camera);if(n1.z>1||n2.z>1){m.g.setAttribute('opacity',0);return;}
@@ -319,6 +323,28 @@ export function createFilm(host,film){
       if(n1.z>1||Math.abs(n1.x)>.97||Math.abs(n1.y)>.95){m.g.setAttribute('opacity',0);return;}const x=(n1.x+1)/2*cw,y=(1-n1.y)/2*ch,h=m.d.h||34;set(m.l,{x1:x,y1:y,x2:x,y2:y-h});set(m.t,{x,y:y-h-7});});
     film.chapters.forEach((c,i)=>{const f=clamp((t-c.t0)/(c.t1-c.t0));chEls[i].querySelector('b').style.transform='scaleX('+f.toFixed(4)+')';chEls[i].classList.toggle('on',t>=c.t0&&t<c.t1);});
   }
+
+  /* ---------------- footage ----------------
+     The owner's own player, muted, with nothing laid over it. While it runs it is the clock; while it loads the film waits,
+     and after `WAIT` seconds without a picture it goes on without one */
+  const clipS=shots.find(s=>s.clip),WAIT=3,READ=4.5;let yt=null,ytUp=false,ytState=-1,ytDead=false,ytWarm=false,ytWait=0,ytOn=false;
+  if(clipS&&!film.fast){const box=document.createElement('div');box.className='film-clip';box.innerHTML='<div></div>';host.insertBefore(box,ui);
+    const make=()=>{if(dead)return;yt=new YT.Player(box.firstChild,{videoId:clipS.clip.id,width:'100%',height:'100%',playerVars:{controls:0,mute:1,playsinline:1,rel:0,disablekb:1,fs:0,iv_load_policy:3,start:Math.floor(clipS.clip.at),origin:location.origin},events:{
+      onReady(){if(dead)return;ytUp=true;yt.mute();if(!ytOn){ytWarm=true;yt.seekTo(clipS.clip.at,true);yt.playVideo();}},onError(){ytDead=true;},
+      /* once ahead of time, unseen, so that the picture is there the moment it is wanted */
+      onStateChange(e){ytState=e.data;if(ytState===1&&ytWarm&&!ytOn){ytWarm=false;yt.pauseVideo();yt.seekTo(clipS.clip.at,true);}else if(ytState===2&&ytOn&&playing&&host.classList.contains('clip-live'))pauseIt();}}});};
+    if(window.YT&&YT.Player)make();else{const was=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(was)was();make();};
+      if(!document.querySelector('script[data-yt]')){const j=document.createElement('script');j.src='https://www.youtube.com/iframe_api';j.dataset.yt=1;j.onerror=()=>{ytDead=true;j.remove();};document.head.appendChild(j);}}}
+  else ytDead=true;
+  /* returns how far the film moves this frame */
+  function clipTick(s,raw,dt){
+    const want=!!(s.clip&&playing&&!document.hidden);
+    if(!want){if(ytOn){ytOn=false;if(yt&&ytUp)yt.pauseVideo();}ytWait=0;ui.classList.remove('waiting');host.classList.remove('clip-live');return dt*rate;}
+    /* no footage to be had: its line stands alone, as a title, for as long as it takes to read */
+    if(ytDead){if(!ui.classList.contains('no-clip')){ui.classList.add('no-clip');ui.classList.remove('waiting');}return time<s.t1-READ?s.t1-READ-time:dt*rate;}
+    if(ytUp&&!ytOn){ytOn=true;ytWarm=false;yt.mute();yt.setPlaybackRate(rate);yt.seekTo(clipS.clip.at+(time-s.t0),true);yt.playVideo();ytState=-1;}
+    if(ytUp&&ytState===1){ytWait=0;ui.classList.remove('waiting');host.classList.add('clip-live');const c=yt.getCurrentTime()-clipS.clip.at+s.t0,n=time+dt*rate;return (Math.abs(c-n)>.6&&c>=s.t0-.5&&c<s.t1+1?Math.max(s.t0,c):n)-time;}
+    ui.classList.add('waiting');ytWait+=Math.min(raw,.25);if(ytWait>WAIT){ytDead=true;ytOn=false;if(ytUp)yt.pauseVideo();}return 0;}
 
   /* ---------------- playback ---------------- */
   const RATES=[1,1.5,2];let rate=1;try{rate=RATES.find(r=>r===+localStorage.getItem('film-rate'))||1;}catch(e){}
@@ -336,16 +362,17 @@ export function createFilm(host,film){
   function setMuted(v){muted=v;keep('film-muted',v);sync();}
   function play(){if(!ready){started=true;return;}if(ended||time>=total-.05){time=0;ended=false;}started=true;playing=true;look.gy=look.gp=0;if(mu)sound();sync();}
   function pauseIt(){playing=false;sync();}
-  function seek(t,still){time=clamp(t,0,total-.01);ended=false;look.y=look.p=look.gy=look.gp=0;started=true;if(mu)track().a.currentTime=aT();if(!still)sync();}
+  function seek(t,still){time=clamp(t,0,total-.01);ended=false;look.y=look.p=look.gy=look.gp=0;started=true;ytWait=0;if(ytOn&&shotAt(time).clip)yt.seekTo(clipS.clip.at+time-clipS.t0,true);if(mu)track().a.currentTime=aT();if(!still)sync();}
   function sync(){ui.classList.toggle('playing',playing);ui.classList.toggle('started',started);ui.classList.toggle('ready',ready);ui.classList.toggle('muted',muted);ui.classList.toggle('narrated',narrate);if($('.film-nar'))$('.film-nar').setAttribute('aria-pressed',narrate);ui.classList.toggle('ended',ended);rateEls.forEach((b,i)=>{b.classList.toggle('on',RATES[i]===rate);b.setAttribute('aria-pressed',RATES[i]===rate);});poke();}
   /* on a phone only the current speed shows, and tapping it goes to the next */
-  function setRate(r){rate=r===rate?RATES[(RATES.indexOf(r)+1)%RATES.length]:r;if(mu)track();keep('film-rate',rate);sync();}
+  function setRate(r){rate=r===rate?RATES[(RATES.indexOf(r)+1)%RATES.length]:r;if(mu)track();if(ytOn)yt.setPlaybackRate(rate);keep('film-rate',rate);sync();}
   function poke(){idle=0;ui.classList.remove('quiet');}
   function loop(now){
     if(dead||held)return;raf=requestAnimationFrame(loop);const raw=last?(now-last)/1000:0;last=now;const dt=Math.min(raw,.25);
     if(!ready)return;
-    if(playing){const a=shotAt(time);time+=dt*rate;if(time>=total){time=total-.001;ended=true;playing=false;sync();if(film.onEnd)film.onEnd();}
-      if(raw<.5&&!document.hidden&&!shotAt(time).views){slowT+=raw;slowN++;if(slowT>2.5){const f=slowN/slowT;if(f<26&&tier===want&&want<3)want++;slowT=0;slowN=0;}}
+    const mv=clipTick(shotAt(time),raw,dt);
+    if(playing){const a=shotAt(time);time+=mv;if(time>=total){time=total-.001;ended=true;playing=false;sync();if(film.onEnd)film.onEnd();}
+      if(raw<.5&&!document.hidden&&!shotAt(time).views&&!shotAt(time).clip){slowT+=raw;slowN++;if(slowT>2.5){const f=slowN/slowT;if(f<26&&tier===want&&want<3)want++;slowT=0;slowN=0;}}
       if(want!==tier&&(film.flight?want>tier&&shotAt(time)!==a:shotAt(time)!==a)){tier=want;alloc();}}
     idle+=dt;if(idle>2.6&&playing)ui.classList.add('quiet');
     const k=1-Math.exp(-dt*6);look.y+=(look.gy-look.y)*k;look.p+=(look.gp-look.p)*k;const kl=1-Math.exp(-dt*1.8);lean.x+=((playing?lean.gx:0)-lean.x)*kl;lean.y+=((playing?lean.gy:0)-lean.y)*kl;
@@ -377,9 +404,9 @@ export function createFilm(host,film){
 
   return {play,pause:pauseIt,seek,boot,total,shots,world,renderer,camera,
     /* offline: stop the clock and draw one exact frame */
-    render(t){held=true;cancelAnimationFrame(raf);time=t;started=true;ui.classList.add('started','ready','offline');draw(t);return {id:cur.id,calls:renderer.info.render.calls,tris:renderer.info.render.triangles};},
+    render(t){held=true;cancelAnimationFrame(raf);time=t;started=true;ui.classList.add('started','ready','offline');draw(t);return {id:shotAt(t).id,calls:renderer.info.render.calls,tris:renderer.info.render.triangles};},
     get time(){return time;},get playing(){return playing;},get tier(){return tier;},
-    dispose(){if(dead)return;dead=true;cancelAnimationFrame(raf);offs.forEach(f=>f());ro.disconnect();tracks.forEach(q=>{if(q&&q.a){q.a.pause();q.a.removeAttribute('src');q.a.load();}});
+    dispose(){if(dead)return;dead=true;cancelAnimationFrame(raf);offs.forEach(f=>f());ro.disconnect();if(yt&&yt.destroy)yt.destroy();const cb=host.querySelector('.film-clip');if(cb)cb.remove();host.classList.remove('clip-live');tracks.forEach(q=>{if(q&&q.a){q.a.pause();q.a.removeAttribute('src');q.a.load();}});
       freeTargets();Object.values(M).forEach(m=>m.dispose());white.dispose();
       (world.scenes||[world.scene,world.sky]).forEach(s=>s&&s.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose();});}));if(world.dispose)world.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove();ui.remove();}};
 }

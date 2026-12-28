@@ -40,7 +40,7 @@
   #stage[hidden],#home[hidden]{display:none}
   .back{position:absolute;left:clamp(20px,5vw,84px);top:24px;z-index:5;display:flex;align-items:center;gap:10px;font-size:14px;color:#dfe4ec;text-shadow:0 1px 10px #000;transition:opacity .5s}
   .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  #stage:has(.film-ui.started.quiet) .back{opacity:0}
+  #stage:has(.film-ui.started.quiet) .back{opacity:0}#stage:has(.clip-live) .back{opacity:0;pointer-events:none}
   .after{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;opacity:0;visibility:hidden;transition:opacity 1s .4s,visibility 0s 1.4s}
   #stage:has(.film-ui.ended) .after{opacity:1;visibility:visible;transition:opacity 1s .4s}
   .after a{font-weight:500;font-size:clamp(26px,3.6vw,60px);letter-spacing:-.035em;text-align:center}
@@ -56,7 +56,7 @@
     <a class="film-card" href="#footprint"><img src="/img/film-footprint.jpg" alt="" /><div><h2>Three stages of the data center</h2><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23.4"/><path d="M20 16.5l12 7.5-12 7.5z"/></svg></div></a>
     <a class="film-card" href="#space"><img src="/img/film-space.jpg" alt="" /><div><h2>Orbital compute</h2><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23.4"/><path d="M20 16.5l12 7.5-12 7.5z"/></svg></div></a>
   </nav>
-  <footer class="credit"><a href="/credits.txt">Credits</a><span class="ver">v131 · Narration</span></footer>
+  <footer class="credit"><a href="/credits.txt">Credits</a><span class="ver">v132 · 60 seconds at 1.5×</span></footer>
 </main>
 <section id="stage" hidden></section>
 

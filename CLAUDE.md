@@ -98,6 +98,14 @@ the mast. The casings dock once and stay. Laser links are real beams between nam
 them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-synchronous band leads, Starlink is
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
+**The 60-second cut** (90 s of film, watched at 1.5×). It opens on the first principle: reusability and Starship unlock uses of
+space, and the biggest is probably orbital data centers; that is the transition into the flight. Nine seconds of SpaceX's own
+"Don't Panic" play from YouTube, embedded (`clip` on the first shot: video id and start second); never download, copy or
+re-host that footage, and lay nothing over the player. If YouTube is blocked the line shows alone as a title. Compute,
+solar, radiator and laser are quick; constellation and orbits are one move and one caption. **This cut is silent for now**
+("ignore audio"): `space.mp3` and `space-narrated.mp3` belong to the earlier 157 s cut and must be re-timed before `music`
+goes back into `space.js`.
+
 **Narration** (this film only; the other film is music alone). An American voice, never British: "this is American
 technology fair and square". A deep, warm narrator telling a story about what is on screen, in whole paragraphs, never
 clipped slogans; the first voice (Kokoro) and its script were rejected as "dogshit". The argument is the user's:

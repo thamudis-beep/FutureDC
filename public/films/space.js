@@ -1,8 +1,8 @@
 /* ============================================================
-   ORBITAL COMPUTE — one unbroken flight.
-   Low over the night side, up through sunrise, down the string of
+   ORBITAL COMPUTE — why now, then one unbroken flight.
+   Footage of Starship coming back, then sunrise, down the string of
    satellites, along the racks, the wings and the radiator, then out
-   until the whole planet is in frame.
+   until the whole planet is in frame. 90 s: 60 s at 1.5x.
    World metres: X along the string (north), Y up, Z to the sun.
    ============================================================ */
 import * as T from 'three';
@@ -11,7 +11,7 @@ import {SHADOW,buildSat,materials,lidGeos,SLOTS,WL,WH,GAP,RH,RD,HX,HL} from './s
 
 const ALT=930000, SUN=new T.Vector3(.22,.30,1).normalize(), SUN_E=5.2, SP=520, CY=-(RE+ALT);
 const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-export const H=13;                                   /* the sunrise: the music's first tutti lands here */
+const D=9;                                           /* where the footage ends and the flight begins */
 
 /* over the ground: deg back from the satellite toward night, km to the side, km up */
 const over=(back,side,km)=>{const a=back*Math.PI/180,b=side*1000/RE,r=RE+km*1000;return [r*Math.sin(b),CY+r*Math.cos(b)*Math.cos(a),-r*Math.cos(b)*Math.sin(a)];};
@@ -25,71 +25,65 @@ const skim=(back,side,km,limb)=>{const p=over(back,side,km),P=new T.Vector3(...p
   const el=Math.asin(P.clone().negate().normalize().dot(u)),dip=Math.acos(Math.min(1,RE/r));return {p,q:O,pitch:-dip+limb*Math.PI/180-el};};
 
 const flight=[
-  /* night */
-  {t:0,      ...skim(49.5,-150,212,5), fov:46, exp:6.5, roll:.07, bloom:.06, sway:1.6},
-  {t:6.5,    ...skim(42.5,180,250,6), exp:6.2, roll:-.07},
-  {t:H,      ...skim(36.4,60,330,6),  exp:4, roll:.03},
-  /* the sun is up; hold it, then dive for the string */
-  {t:H+4,    ...skim(31,0,440,4),     exp:1.5, roll:.02},
-  {t:H+8,    p:[160000,130000,-330000], q:O, pitch:-.08, fov:50, exp:1.1, roll:.08},
-  {t:H+11.5, p:[1500,430,-520],   q:O, pitch:-.10, fov:52, exp:1, roll:.16, bloom:.05},
-  {t:H+14.5, p:[556,40,-44],      q:[60,-12,0], pitch:-.02, fov:54, roll:-.12, focus:60},
-  {t:H+18.5, p:[176,62,40],       q:O, pitch:0, fov:42, roll:-.10, exp:1},
+  /* sunrise, already up, and straight down to the string */
+  {t:D,      ...skim(34,30,380,5),    fov:46, exp:2.4, roll:.03, bloom:.06, sway:1.4},
+  {t:D+2.4,  ...skim(29,0,430,4),     exp:1.4, roll:.02},
+  {t:D+4.2,  p:[120000,98000,-250000], q:O, pitch:-.08, fov:50, exp:1.1, roll:.07},
+  {t:D+5.8,  p:[1500,430,-520],   q:O, pitch:-.10, fov:52, exp:1, roll:.14, bloom:.05},
+  {t:D+7.4,  p:[430,66,-6],       q:[30,-6,0], pitch:-.01, fov:50, roll:-.08, focus:120},
   /* the satellite */
-  {t:H+23,   p:[72,33,40],        q:O, fov:40, roll:0, ao:1.2, aoK:.7, sway:1},
-  {t:H+28.5, p:[52,27,50],         q:[0,0,0], fov:40, ao:1.2},
+  {t:D+9.4,  p:[92,40,46],        q:O, pitch:0, fov:40, roll:0, ao:1.2, aoK:.7, sway:1},
+  {t:D+13,   p:[52,27,50],        q:[0,0,0], fov:40, ao:1.2},
   /* compute */
-  {t:H+33.5, p:[10.6,7.2,14],     q:[2,1.4,2.6], fov:38, ao:.5, aper:.05, roll:.06, exp:1.12},
-  {t:H+37.5, p:[5.0,3.4,5.4],     q:[2.1,1.15,2.5], fov:36, ao:.28, aoK:.9, aper:.16, roll:.02, exp:1.25},
-  {t:H+42,   p:[3.35,2.30,3.1],   q:[1.72,1.08,1.50], fov:34, ao:.2, aper:.24, focus:2.4, sway:.6, exp:1.35},
-  {t:H+46,   p:[3.05,2.12,1.62],  q:[1.60,1.08,.45], fov:34, ao:.2, aper:.24, focus:2.1},
-  {t:H+51,   p:[7.2,5.2,7.8],     q:[2.8,1.3,1.4], fov:40, ao:.4, aper:.05, focus:8.4, exp:1.1, sway:1},
+  {t:D+15.6, p:[10.6,7.2,14],     q:[2,1.4,2.6], fov:38, ao:.5, aper:.05, roll:.06, exp:1.12},
+  {t:D+17.6, p:[5.0,3.4,5.4],     q:[2.1,1.15,2.5], fov:36, ao:.28, aoK:.9, aper:.16, roll:.02, exp:1.25},
+  {t:D+19.6, p:[3.35,2.30,3.1],   q:[1.72,1.08,1.50], fov:34, ao:.2, aper:.24, focus:2.4, sway:.6, exp:1.35},
+  {t:D+21.4, p:[3.6,2.55,2.7],    q:[1.70,1.08,.80], fov:35, ao:.2, aper:.20, focus:2.7},
+  {t:D+23.6, p:[7.2,5.2,7.8],     q:[2.8,1.3,1.4], fov:40, ao:.4, aper:.05, focus:8.4, exp:1.1, sway:1},
   /* solar: the wing becomes the ground */
-  {t:H+55,   p:[12.5,3.0,6.4],    q:[21,1.5,1.0], up:Z, fov:50, ao:.4, aper:.0, roll:.10, focus:10, sway:1.5},
-  {t:H+59,   p:[22,-3.4,2.7],     q:[33,-1.2,.7], up:Z, fov:54, ao:.3, roll:-.08},
-  {t:H+62.5, p:[33.5,-5.0,3.4],   q:[42,1.0,.4], up:Z, fov:54, roll:-.14, exp:1},
-  {t:H+66.5, p:[45,14,20],        q:[12,1,0], up:[0,.8,.6], fov:46, ao:.8, roll:-.18},
+  {t:D+25.6, p:[12.5,3.0,6.4],    q:[21,1.5,1.0], up:Z, fov:50, ao:.4, aper:.0, roll:.10, focus:10, sway:1.5},
+  {t:D+27.7, p:[22,-3.4,2.7],     q:[33,-1.2,.7], up:Z, fov:54, ao:.3, roll:-.08},
+  {t:D+29.6, p:[33.5,-5.0,3.4],   q:[42,1.0,.4], up:Z, fov:54, roll:-.14, exp:1},
+  {t:D+32,   p:[45,14,20],        q:[12,1,0], up:[0,.8,.6], fov:46, ao:.8, roll:-.18},
   /* the radiator */
-  {t:H+70.5, p:[23,21,12],        q:[0,2,-.5], up:Y, fov:42, ao:.6, roll:.05, sway:1},
-  {t:H+75,   p:[10.5,15.6,5.6],   q:[0,8.5,-1.2], up:Y, fov:42, ao:.4},
-  {t:H+78.5, p:[9.2,9.5,10.8],    q:[1.6,2.4,4.4], up:Y, fov:42, ao:.4, roll:.05, focus:12},
+  {t:D+34.3, p:[23,21,12],        q:[0,2,-.5], up:Y, fov:42, ao:.6, roll:.05, sway:1},
+  {t:D+36.8, p:[10.5,15.6,5.6],   q:[0,8.5,-1.2], up:Y, fov:42, ao:.4},
+  {t:D+38.9, p:[9.2,9.5,10.8],    q:[1.6,2.4,4.4], up:Y, fov:42, ao:.4, roll:.05, focus:12},
   /* the links: up to the aperture, then out along the beam to the next machine */
-  {t:H+82.5, p:[4.35,2.35,7.55],  q:[2.45,1.74,6.05], up:Y, fov:38, ao:.2, aoK:.9, aper:.10, focus:2.3, roll:0, sway:.6},
-  {t:H+85,   p:[3.15,2.42,8.15],  q:[2.75,1.76,6.10], up:Y, fov:40, focus:2.2},
-  {t:H+87.3, p:[1.75,2.42,7.35],  q:[5.2,1.70,6.12], up:Y, pitch:0, fov:46, aper:.05, focus:3},
-  {t:H+90,   p:[96,6.2,10.5],     q:[176,1.0,5.5], up:Y, pitch:-.13, fov:56, aper:0, focus:80, roll:.10, sway:1.4},
-  {t:H+94,   p:[405,44,46],       q:[520,-4,0], up:Y, pitch:-.03, fov:52, ao:.8, roll:-.12, focus:130},
-  /* the constellation */
-  {t:H+99,   p:[1150,430,430],    q:[330,0,0], up:Y, pitch:0, fov:42, ao:0, roll:.04, sway:1},
-  {t:H+104,  p:[2050,1080,840],   q:[200,-20,0], up:Y, fov:42, roll:0},
-  /* the planet */
-  {t:H+110,  p:[300000,900000,-60000], q:O, up:[.2,.9,0], fov:38, exp:1.05, sway:.5},
-  {t:H+116,  p:P1.p, q:P1.q, up, fov:26, exp:1.25, sway:.3},
-  {t:H+128,  p:planet(5.5,-.74).p, q:planet(5.5,-.74).q, up, fov:26, exp:1.3},
-  {t:H+133,  p:P2.p, q:P2.q, up, fov:26},
-  {t:H+144,  p:P3.p, q:P3.q, up, fov:26}
+  {t:D+41.2, p:[4.35,2.35,7.55],  q:[2.45,1.74,6.05], up:Y, fov:38, ao:.2, aoK:.9, aper:.10, focus:2.3, roll:0, sway:.6},
+  {t:D+42.8, p:[3.15,2.42,8.15],  q:[2.75,1.76,6.10], up:Y, fov:40, focus:2.2},
+  {t:D+44.4, p:[1.75,2.42,7.35],  q:[5.2,1.70,6.12], up:Y, pitch:0, fov:46, aper:.05, focus:3},
+  {t:D+46.4, p:[96,6.2,10.5],     q:[176,1.0,5.5], up:Y, pitch:-.13, fov:56, aper:0, focus:80, roll:.10, sway:1.4},
+  {t:D+48.8, p:[405,44,46],       q:[520,-4,0], up:Y, pitch:-.03, fov:52, ao:.8, roll:-.12, focus:130},
+  /* one move from the string of ten to the orbits of thousands */
+  {t:D+51.6, p:[1150,430,430],    q:[330,0,0], up:Y, pitch:0, fov:42, ao:0, roll:.04, sway:1},
+  {t:D+54.6, p:[2050,1080,840],   q:[200,-20,0], up:Y, fov:42, roll:0},
+  {t:D+58,   p:[300000,900000,-60000], q:O, up:[.2,.9,0], fov:38, exp:1.05, sway:.5},
+  {t:D+61.2, p:P1.p, q:P1.q, up, fov:26, exp:1.25, sway:.3},
+  {t:D+68,   p:planet(5.5,-.74).p, q:planet(5.5,-.74).q, up, fov:26, exp:1.3},
+  {t:D+71.5, p:P2.p, q:P2.q, up, fov:26},
+  {t:D+81,   p:P3.p, q:P3.q, up, fov:26}
 ];
 
 const SPAN={a:[-(GAP+WL),-WH/2-1.4,.4],b:[GAP+WL,-WH/2-1.4,.4],l:'75 m · 246 ft',side:1}, TALL={a:[0,-RH/2,RD/2+1.1],b:[0,RH/2,RD/2+1.1],l:'30 m · 98 ft',side:-1,f:.86,off:58};
 const shots=[
-  {id:'night', dur:H, cap:{t:'Enter the world of orbital compute',big:1,at:'cc',in:1.4,out:H-4}, fadeIn:1.8},
-  {id:'dawn',  dur:19},
-  {id:'sat',   dur:12, cap:{t:'AI satellite',in:1.6}, dims:[{...SPAN,in:3},{...TALL,in:4}]},
-  {id:'rack',  dur:21.5, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:1}},
-  {id:'wings', dur:14.5, cap:{t:'High-efficiency solar arrays',in:1.6}},
-  {id:'sheet', dur:12, cap:{t:'Deployable liquid radiator',d:'Rejects heat into the vacuum of space.',in:1.5}},
-  {id:'laser', dur:17, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:1.6}},
-  {id:'string',dur:10, cap:{t:'Data center constellation',d:'Satellites fly in tight formation, pooling their compute into one AI workload.',rows:[['Cluster','~10 satellites'],['Between them','~10 Tb/s'],['Backhaul','Laser links']],in:1.2}},
-  {id:'orbits',dur:24, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:7}},
-  {id:'gw',    dur:14, cap:{at:'cr',sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],in:1.6,step:1.3}, fadeOut:2.6}
+  {id:'reuse', dur:D, clip:{id:'ySV9CaDPTak',at:1424}, cap:{at:'under',t:'Reusable rockets unlock new uses of space',in:.2}},
+  {id:'dawn',  dur:6, cap:{t:'The biggest is probably orbital data centers',big:1,at:'cc',in:.2,out:3.9}, fadeIn:.7},
+  {id:'sat',   dur:7, cap:{t:'AI satellite',in:1.2}, dims:[{...SPAN,in:2.2},{...TALL,in:2.8}]},
+  {id:'rack',  dur:10.5, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:.6}},
+  {id:'wings', dur:7.5, cap:{t:'High-efficiency solar arrays',in:.8}},
+  {id:'sheet', dur:7.5, cap:{t:'Deployable liquid radiator',d:'Rejects heat into the vacuum of space.',in:.8}},
+  {id:'laser', dur:9.5, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:.8}},
+  {id:'string',dur:19, cap:{t:'Data center constellation',d:'Satellites fly in tight formation, pooling their compute into one AI workload.',in:.8,rows:[
+    ['Cluster','~10 satellites'],['Between them','~10 Tb/s'],['Orbit','Dawn-dusk, always in sunlight','#9fe6ff',9.6],['Starlink','Lower shells','#8b96a8',10.6]]}},
+  {id:'gw',    dur:14, cap:{at:'cr',sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],in:1.2,step:1.3}, fadeOut:2.2}
 ];
 
 export default base=>({
-  name:'Orbital compute', shots, flight, exposure:1.5, bloom:.05, sat:1.16, near:.1, far:40000, skyNear:.001, skyFar:1000,
-  poster:4,
-  music:{src:base+'films/space.mp3',narrated:base+'films/space-narrated.mp3',gain:.85,fadeOut:.6},
+  name:'Orbital compute', cover:'Orbital compute', shots, flight, exposure:1.5, bloom:.05, sat:1.16, near:.1, far:40000, skyNear:.001, skyFar:1000,
+  poster:D+2.3,
   shadow:[0,0,0,40], shadowNear:[2.3,1,.4,7.6], lens:1.5,
-  chapters:[{n:'Approach',at:'night'},{n:'Satellite',at:'sat'},{n:'Compute',at:'rack'},{n:'Solar',at:'wings'},{n:'Radiator',at:'sheet'},{n:'Laser links',at:'laser'},{n:'Constellation',at:'string'},{n:'Orbits',at:'orbits'},{n:'One gigawatt',at:'gw'}],
+  chapters:[{n:'Reusability',at:'reuse'},{n:'Satellite',at:'sat'},{n:'Compute',at:'rack'},{n:'Solar',at:'wings'},{n:'Radiator',at:'sheet'},{n:'Laser links',at:'laser'},{n:'Constellation',at:'string'},{n:'One gigawatt',at:'gw'}],
   build({renderer}){
     const scene=new T.Scene(),M=materials(),sky=makeSky({renderer,base,sunDir:SUN,sunE:SUN_E,lat:30,lon:56,az:25,altitude:ALT});
     const env=envMap(renderer,SUN,ALT);scene.environment=env;scene.environmentIntensity=1;
@@ -103,8 +97,8 @@ export default base=>({
     /* the casings: closed everywhere but over the four near trays, which fly in and dock once */
     const lids=[];SLOTS.forEach((z,i)=>[1,-1].forEach(s=>lids.push({z,s,open:s===1&&i>=4?i-3:0})));
     const lm=Object.entries(lidGeos()).map(([k,g])=>{const m=new T.InstancedMesh(g,M[k],lids.length);m.castShadow=!/led/.test(k);m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m;});
-    const mat=new T.Matrix4(),mr=new T.Matrix4().makeRotationY(Math.PI),D0=H+45.2;let lastPull='';
-    function dock(t){let key='';const pull=lids.map(l=>{if(!l.open)return 0;const a=D0+(l.open-1)*.55,u=Math.max(0,Math.min(1,(t-a)/3.4)),e=1-Math.pow(1-u,3);const v=(1-e)*(3.1+l.open*.12);key+=v.toFixed(3)+',';return v;});
+    const mat=new T.Matrix4(),mr=new T.Matrix4().makeRotationY(Math.PI),D0=D+20.4;let lastPull='';
+    function dock(t){let key='';const pull=lids.map(l=>{if(!l.open)return 0;const a=D0+(l.open-1)*.35,u=Math.max(0,Math.min(1,(t-a)/2.1)),e=1-Math.pow(1-u,3);const v=(1-e)*(3.1+l.open*.12);key+=v.toFixed(3)+',';return v;});
       if(key===lastPull)return false;lastPull=key;lids.forEach((l,i)=>{mat.makeTranslation(HX+.02+pull[i],1.12,l.s*l.z);if(l.s<0)mat.premultiply(mr);lm.forEach(m=>m.setMatrixAt(i,mat));});lm.forEach(m=>m.instanceMatrix.needsUpdate=true);return true;}
     dock(0);
 
@@ -155,9 +149,9 @@ export default base=>({
       far(p){return Math.max(20000,p.length()*3);},
       update(t,s,u,e,cam){renderer.getDrawingBufferSize(sz);const dpr=renderer.getPixelRatio(),d=cam.position.length();
                 sky.update(t,cam,sz.x,sz.y,dpr);this.moving=dock(t);scene.visible=d<1.2e6;
-        beamU.t.value=t;beamU.res.value.copy(sz);beamU.a.value=sm((t-(H+9))/4)*(1-sm((d-9000)/40000));apU.dpr.value=dpr;glU.t.value=t;glU.dpr.value=dpr;
-        const o=sm((t-(H+110))/5);sky.U.dim.value=o;ai.set(o,t*.012);sl.set(o,t*.012);
-        sky.starK.value=.10+.26*(1-sm((t-H+3)/6))+.10*o;},
+        beamU.t.value=t;beamU.res.value.copy(sz);beamU.a.value=sm((t-(D+4.6))/2)*(1-sm((d-9000)/40000));apU.dpr.value=dpr;glU.t.value=t;glU.dpr.value=dpr;
+        const o=sm((t-(D+57.4))/3);sky.U.dim.value=o;ai.set(o,t*.012);sl.set(o,t*.012);
+        sky.starK.value=.10+.10*o;},
       dispose(){env.dispose();sky.noise.dispose();}};
   }
 });
