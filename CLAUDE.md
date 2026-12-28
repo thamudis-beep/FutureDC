@@ -63,6 +63,8 @@ still slop.
   `next.js` (the nuclear campus; hubs and arcs on the globe), `yard.js` (robots, cars, trucks, drones),
   `footprint.mp3`.
 - `public/vendor/three/` — three.js r188 as ES modules, through the import map. `public/vendor/fonts/`.
+- `public/download/orbital-compute.html` — the space film as one file that opens offline. **Rebuild it after any change to that
+  film**: `python3 tools/offline/pack.py`.
 - `public/credits.txt` — licences. Keep it true when an asset changes.
 - `tools/score/` — `orchestra.py` renders a piece (`space.py`, `footprint.py`) from CC0 samples.
 - `tools/narration/` — `voice.py` records a script (`space.py`) in one designed voice (Qwen3-TTS); `narrate.py` mixes the takes over the score.
@@ -99,9 +101,9 @@ them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
 **The 60-second cut** (90 s of film, watched at 1.5×). It opens on the first principle: reusability and Starship unlock uses of
-space, and the biggest is probably orbital data centers; that is the transition into the flight. Nine seconds of SpaceX's own
-"Don't Panic" play from YouTube, embedded (`clip` on the first shot: video id and start second); never download, copy or
-re-host that footage, and lay nothing over the player. If YouTube is blocked the line shows alone as a title. Compute,
+space, and the biggest is probably orbital data centers; that is the transition into the flight. `starship.mp4` (9 s,
+silent) is cut from two clips the user supplied: launch and both catches side by side, then the arms closing on the booster. It
+is SpaceX's footage: SpaceX's permission is needed before it is public. Compute,
 solar, radiator and laser are quick; constellation and orbits are one move and one caption. **This cut is silent for now**
 ("ignore audio"): `space.mp3` and `space-narrated.mp3` belong to the earlier 157 s cut and must be re-timed before `music`
 goes back into `space.js`.

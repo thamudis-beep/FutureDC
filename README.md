@@ -9,7 +9,8 @@ them.
 | `#space`     | Orbital compute                  |
 
 `public/` is the whole site: static files, no build step, no bundler. The films are ES modules, so open it through a
-server, not from `file://`.
+server, not from `file://`. The one exception is `public/download/orbital-compute.html`, the space film packed into a single
+file that plays offline; `python3 tools/offline/pack.py` rebuilds it.
 
 ```bash
 npm run dev      # serves public/ on http://localhost:3000

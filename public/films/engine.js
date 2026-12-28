@@ -5,13 +5,7 @@
    dip to black; captions and dimension lines hang on the shots.
    Everything on screen is a function of film time, so any frame can
    be reached by scrubbing and rendered offline exactly the same.
-   The one exception is a shot with a `clip`: footage, played by YouTube's own player
-   beside its caption. If the player cannot start, the film goes on without it.
-
-   Each frame: the sky, then the hardware, into one HDR target
-   (4x MSAA) → ambient occlusion at half size → depth of field →
-   bloom → tone map, grade, dither. Quality steps down on slow
-   machines, and only ever on a cut, so the picture never pops.
+   A shot with a `clip` is footage: a silent video that follows the film's clock.
    ============================================================ */
 import * as T from 'three';
 
@@ -236,7 +230,7 @@ export function createFilm(host,film){
   let frameNo=0;
   function draw(t){
     if(!rt)alloc();
-    const s=shotAt(t),fresh=s!==cur;renderer.info.reset();ui.classList.toggle('in-clip',!!s.clip);
+    const s=shotAt(t),fresh=s!==cur;renderer.info.reset();if(vid){vid.style.visibility=s.clip?'visible':'hidden';if(s.clip&&!playing&&Math.abs(vid.currentTime-(t-s.t0))>.02)vid.currentTime=t-s.t0;}
     if(s.clip){renderer.setRenderTarget(null);renderer.setClearColor(0,1);renderer.clear();chrome(t,s);return;}
     if(s.views)split(t,s,fresh);else{view(t,s,fresh,null,1);cur=s;}
     chrome(t,s);
@@ -324,27 +318,17 @@ export function createFilm(host,film){
     film.chapters.forEach((c,i)=>{const f=clamp((t-c.t0)/(c.t1-c.t0));chEls[i].querySelector('b').style.transform='scaleX('+f.toFixed(4)+')';chEls[i].classList.toggle('on',t>=c.t0&&t<c.t1);});
   }
 
-  /* ---------------- footage ----------------
-     The owner's own player, muted, with nothing laid over it. While it runs it is the clock; while it loads the film waits,
-     and after `WAIT` seconds without a picture it goes on without one */
-  const clipS=shots.find(s=>s.clip),WAIT=3,READ=4.5;let yt=null,ytUp=false,ytState=-1,ytDead=false,ytWarm=false,ytWait=0,ytOn=false;
-  if(clipS&&!film.fast){const box=document.createElement('div');box.className='film-clip';box.innerHTML='<div></div>';host.insertBefore(box,ui);
-    const make=()=>{if(dead)return;yt=new YT.Player(box.firstChild,{videoId:clipS.clip.id,width:'100%',height:'100%',playerVars:{controls:0,mute:1,playsinline:1,rel:0,disablekb:1,fs:0,iv_load_policy:3,start:Math.floor(clipS.clip.at),origin:location.origin},events:{
-      onReady(){if(dead)return;ytUp=true;yt.mute();if(!ytOn){ytWarm=true;yt.seekTo(clipS.clip.at,true);yt.playVideo();}},onError(){ytDead=true;},
-      /* once ahead of time, unseen, so that the picture is there the moment it is wanted */
-      onStateChange(e){ytState=e.data;if(ytState===1&&ytWarm&&!ytOn){ytWarm=false;yt.pauseVideo();yt.seekTo(clipS.clip.at,true);}else if(ytState===2&&ytOn&&playing&&host.classList.contains('clip-live'))pauseIt();}}});};
-    if(window.YT&&YT.Player)make();else{const was=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(was)was();make();};
-      if(!document.querySelector('script[data-yt]')){const j=document.createElement('script');j.src='https://www.youtube.com/iframe_api';j.dataset.yt=1;j.onerror=()=>{ytDead=true;j.remove();};document.head.appendChild(j);}}}
-  else ytDead=true;
-  /* returns how far the film moves this frame */
+  /* ---------------- footage: a silent video over the picture, on the film's clock ---------------- */
+  const clipS=shots.find(s=>s.clip),vid=clipS?document.createElement('video'):null;let vWait=0;
+  if(vid){vid.className='film-clip';vid.muted=vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';vid.src=clipS.clip;host.insertBefore(vid,ui);}
+  /* returns how far the film moves this frame: it waits, briefly, for a picture that is not there yet */
   function clipTick(s,raw,dt){
-    const want=!!(s.clip&&playing&&!document.hidden);
-    if(!want){if(ytOn){ytOn=false;if(yt&&ytUp)yt.pauseVideo();}ytWait=0;ui.classList.remove('waiting');host.classList.remove('clip-live');return dt*rate;}
-    /* no footage to be had: its line stands alone, as a title, for as long as it takes to read */
-    if(ytDead){if(!ui.classList.contains('no-clip')){ui.classList.add('no-clip');ui.classList.remove('waiting');}return time<s.t1-READ?s.t1-READ-time:dt*rate;}
-    if(ytUp&&!ytOn){ytOn=true;ytWarm=false;yt.mute();yt.setPlaybackRate(rate);yt.seekTo(clipS.clip.at+(time-s.t0),true);yt.playVideo();ytState=-1;}
-    if(ytUp&&ytState===1){ytWait=0;ui.classList.remove('waiting');host.classList.add('clip-live');const c=yt.getCurrentTime()-clipS.clip.at+s.t0,n=time+dt*rate;return (Math.abs(c-n)>.6&&c>=s.t0-.5&&c<s.t1+1?Math.max(s.t0,c):n)-time;}
-    ui.classList.add('waiting');ytWait+=Math.min(raw,.25);if(ytWait>WAIT){ytDead=true;ytOn=false;if(ytUp)yt.pauseVideo();}return 0;}
+    if(!vid)return dt*rate;
+    if(!s.clip||!playing||document.hidden){if(!vid.paused)vid.pause();vWait=0;return dt*rate;}
+    vid.playbackRate=rate;if(Math.abs(vid.currentTime-(time-s.t0))>.25)vid.currentTime=time-s.t0;
+    if(vid.paused&&!vid.ended){const p=vid.play();if(p)p.catch(()=>{});}
+    if(vid.readyState<3&&!vid.error&&vWait<3){vWait+=Math.min(raw,.25);return 0;}
+    return dt*rate;}
 
   /* ---------------- playback ---------------- */
   const RATES=[1,1.5,2];let rate=1;try{rate=RATES.find(r=>r===+localStorage.getItem('film-rate'))||1;}catch(e){}
@@ -362,10 +346,10 @@ export function createFilm(host,film){
   function setMuted(v){muted=v;keep('film-muted',v);sync();}
   function play(){if(!ready){started=true;return;}if(ended||time>=total-.05){time=0;ended=false;}started=true;playing=true;look.gy=look.gp=0;if(mu)sound();sync();}
   function pauseIt(){playing=false;sync();}
-  function seek(t,still){time=clamp(t,0,total-.01);ended=false;look.y=look.p=look.gy=look.gp=0;started=true;ytWait=0;if(ytOn&&shotAt(time).clip)yt.seekTo(clipS.clip.at+time-clipS.t0,true);if(mu)track().a.currentTime=aT();if(!still)sync();}
+  function seek(t,still){time=clamp(t,0,total-.01);ended=false;look.y=look.p=look.gy=look.gp=0;started=true;if(mu)track().a.currentTime=aT();if(!still)sync();}
   function sync(){ui.classList.toggle('playing',playing);ui.classList.toggle('started',started);ui.classList.toggle('ready',ready);ui.classList.toggle('muted',muted);ui.classList.toggle('narrated',narrate);if($('.film-nar'))$('.film-nar').setAttribute('aria-pressed',narrate);ui.classList.toggle('ended',ended);rateEls.forEach((b,i)=>{b.classList.toggle('on',RATES[i]===rate);b.setAttribute('aria-pressed',RATES[i]===rate);});poke();}
   /* on a phone only the current speed shows, and tapping it goes to the next */
-  function setRate(r){rate=r===rate?RATES[(RATES.indexOf(r)+1)%RATES.length]:r;if(mu)track();if(ytOn)yt.setPlaybackRate(rate);keep('film-rate',rate);sync();}
+  function setRate(r){rate=r===rate?RATES[(RATES.indexOf(r)+1)%RATES.length]:r;if(mu)track();keep('film-rate',rate);sync();}
   function poke(){idle=0;ui.classList.remove('quiet');}
   function loop(now){
     if(dead||held)return;raf=requestAnimationFrame(loop);const raw=last?(now-last)/1000:0;last=now;const dt=Math.min(raw,.25);
@@ -397,6 +381,7 @@ export function createFilm(host,film){
 
   /* everything is compiled, uploaded and drawn once behind the loading state: the first pass through the film never hitches */
   const boot=(async()=>{alloc();sync();await world.ready;if(dead)return;
+    if(vid&&vid.readyState<4)await new Promise(r=>{vid.oncanplaythrough=vid.onerror=r;setTimeout(r,4000);});if(dead)return;
     await Promise.all([renderer.compileAsync(world.scene,camera),world.sky?renderer.compileAsync(world.sky,skyCam):0]);if(dead)return;
     if(!film.fast)for(const s of shots){draw(s.t0+s.dur*.5);await new Promise(r=>setTimeout(r));if(dead)return;}
     if(document.fonts)await document.fonts.ready;frameNo=0;draw(film.poster??0);time=0;ready=true;ui.querySelector('.film-load').textContent='';const go=started;sync();raf=requestAnimationFrame(loop);if(go)play();})();
@@ -406,7 +391,7 @@ export function createFilm(host,film){
     /* offline: stop the clock and draw one exact frame */
     render(t){held=true;cancelAnimationFrame(raf);time=t;started=true;ui.classList.add('started','ready','offline');draw(t);return {id:shotAt(t).id,calls:renderer.info.render.calls,tris:renderer.info.render.triangles};},
     get time(){return time;},get playing(){return playing;},get tier(){return tier;},
-    dispose(){if(dead)return;dead=true;cancelAnimationFrame(raf);offs.forEach(f=>f());ro.disconnect();if(yt&&yt.destroy)yt.destroy();const cb=host.querySelector('.film-clip');if(cb)cb.remove();host.classList.remove('clip-live');tracks.forEach(q=>{if(q&&q.a){q.a.pause();q.a.removeAttribute('src');q.a.load();}});
+    dispose(){if(dead)return;dead=true;cancelAnimationFrame(raf);offs.forEach(f=>f());ro.disconnect();if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.remove();}tracks.forEach(q=>{if(q&&q.a){q.a.pause();q.a.removeAttribute('src');q.a.load();}});
       freeTargets();Object.values(M).forEach(m=>m.dispose());white.dispose();
       (world.scenes||[world.scene,world.sky]).forEach(s=>s&&s.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose();});}));if(world.dispose)world.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove();ui.remove();}};
 }
