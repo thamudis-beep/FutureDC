@@ -83,7 +83,7 @@ tags}`. Three or more camera points make a curve.
 - A shot with `views` is a split frame: one camera per place, `open` / `from` name the panel that widens at the end or
   narrows at the start. A panel is a window on its place's full picture, so its pose at the join must equal the
   neighbouring shot's; it is not counted when quality is judged.
-- Speed is 1×, 1.5× or 2× (`film-rate` is remembered); the music plays at the same rate.
+- Speed is 1×, 1.5× or 2× (a film's `rate` is its default, 1.5 for the space film; a viewer's choice, `film-rate`, is remembered); the music plays at the same rate.
 - Motion blur looks 1/96 s back. It must never look back across a cut (it did once: every cut flashed for one frame).
 - **Graphics memory is a budget.** The footprint film held 1.1 GB on an iPhone and Safari killed the page. One shadow map
   is handed from place to place at the cut (never one each), and on phones only (`PHONE` in `satellite.js`) shadow maps,
@@ -101,7 +101,7 @@ them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
 **The 60-second cut** (90 s of film, watched at 1.5×). It opens on the first principle: reusability and Starship unlock uses of
-space, and the biggest is probably orbital data centers; that is the transition into the flight. `starship.mp4` (9 s,
+space, and orbital data centers are one of the largest (the user: no "probably"); that is the transition into the flight. `starship.mp4` (9 s,
 silent) is cut from two clips the user supplied: launch and both catches side by side, then the arms closing on the booster. It
 is SpaceX's footage: SpaceX's permission is needed before it is public. Compute,
 solar, radiator and laser are quick; constellation and orbits are one move and one caption. **This cut is silent for now**

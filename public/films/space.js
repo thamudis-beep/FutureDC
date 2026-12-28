@@ -70,7 +70,7 @@ const flight=[
 const SPAN={a:[-(GAP+WL),-WH/2-1.4,.4],b:[GAP+WL,-WH/2-1.4,.4],l:'75 m · 246 ft',side:1}, TALL={a:[0,-RH/2,RD/2+1.1],b:[0,RH/2,RD/2+1.1],l:'30 m · 98 ft',side:-1,f:.86,off:58};
 const shotsAt=base=>[
   {id:'reuse', dur:D, clip:base+'films/starship.mp4', cap:{t:'Reusable rockets unlock new uses of space',in:.4}},
-  {id:'dawn',  dur:6, cap:{t:'The biggest is probably orbital data centers',big:1,at:'cc',in:.2,out:3.9}, fadeIn:.7},
+  {id:'dawn',  dur:6, cap:{t:'Orbital data centers are one of the largest',big:1,at:'cc',in:.2,out:3.9}, fadeIn:.7},
   {id:'sat',   dur:7, cap:{t:'AI satellite',in:1.2}, dims:[{...SPAN,in:2.2},{...TALL,in:2.8}]},
   {id:'rack',  dur:10.5, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:.6}},
   {id:'wings', dur:7.5, cap:{t:'High-efficiency solar arrays',in:.8}},
@@ -82,7 +82,7 @@ const shotsAt=base=>[
 ];
 
 export default base=>({
-  name:'Orbital compute', cover:'Orbital compute', shots:shotsAt(base), flight, exposure:1.5, bloom:.05, sat:1.16, near:.1, far:40000, skyNear:.001, skyFar:1000,
+  name:'Orbital compute', cover:'Orbital compute', rate:1.5, shots:shotsAt(base), flight, exposure:1.5, bloom:.05, sat:1.16, near:.1, far:40000, skyNear:.001, skyFar:1000,
   poster:D+2.3,
   shadow:[0,0,0,40], shadowNear:[2.3,1,.4,7.6], lens:1.5,
   chapters:[{n:'Reusability',at:'reuse'},{n:'Satellite',at:'sat'},{n:'Compute',at:'rack'},{n:'Solar',at:'wings'},{n:'Radiator',at:'sheet'},{n:'Laser links',at:'laser'},{n:'Constellation',at:'string'},{n:'One gigawatt',at:'gw'}],

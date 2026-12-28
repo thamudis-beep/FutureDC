@@ -331,7 +331,7 @@ export function createFilm(host,film){
     return dt*rate;}
 
   /* ---------------- playback ---------------- */
-  const RATES=[1,1.5,2];let rate=1;try{rate=RATES.find(r=>r===+localStorage.getItem('film-rate'))||1;}catch(e){}
+  const RATES=[1,1.5,2];let rate=film.rate||1;try{rate=RATES.find(r=>r===+localStorage.getItem('film-rate'))||rate;}catch(e){}
   let time=0,playing=false,started=false,ready=false,dead=false,raf=0,last=0,idle=0,held=false,slowN=0,slowT=0,ended=false;
   /* two complete mixes, the score alone and the score with a narrator, on the same clock: switching between them is a crossfade */
   const mu=film.music,tracks=mu?[mu.src,mu.narrated].map(src=>src&&{src,a:null,vol:0}):[]; let muted=false,narrate=!!(mu&&mu.narrated);
