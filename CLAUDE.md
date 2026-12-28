@@ -101,10 +101,12 @@ them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
 **The 60-second cut** (90 s of film, watched at 1.5×). It opens on the first principle: reusability and Starship unlock uses of
-space, and orbital data centers are one of the largest (the user: no "probably"); that is the transition into the flight. `starship.mp4` (9 s,
-silent) is cut from two clips the user supplied: launch and both catches side by side, then the arms closing on the booster. It
-is SpaceX's footage: SpaceX's permission is needed before it is public. Compute,
-solar, radiator and laser are quick; constellation and orbits are one move and one caption. **This cut is silent for now**
+space, and "Data centers will be built in space"; that is the transition into the flight. `starship.mp4` (9 s,
+silent) is one clip the user supplied: launch and both catches side by side. It plays at its real speed at 1.5×, 60 even frames a
+second; a second, handheld clip was dropped as jerky. **The camera must not swing**: the user rejected fast turns. It keeps to one
+side of the craft from the satellite to the laser and turns no faster than about 25° a second as watched; where the view must
+change, the path has a `cut` (a dip through black), never a whip round. The footage is SpaceX's: their permission is needed before it is public. Compute,
+solar, radiator and laser are quick; constellation and orbits are one move with a caption each: keep the "Sun-synchronous orbits" callout, the user wants it. **This cut is silent for now**
 ("ignore audio"): `space.mp3` and `space-narrated.mp3` belong to the earlier 157 s cut and must be re-timed before `music`
 goes back into `space.js`.
 

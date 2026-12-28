@@ -129,7 +129,12 @@ function round3(ts,vs){
   const n=ts.length,m=vs.map((v,i)=>i===0?(vs[1]-vs[0])/(ts[1]-ts[0]):i===n-1?(vs[n-1]-vs[n-2])/(ts[n-1]-ts[n-2]):((vs[i+1]-vs[i])/(ts[i+1]-ts[i])*(ts[i]-ts[i-1])+(vs[i]-vs[i-1])/(ts[i]-ts[i-1])*(ts[i+1]-ts[i]))/(ts[i+1]-ts[i-1]));
   let k=0;return t=>{if(t<=ts[0])return vs[0];if(t>=ts[n-1])return vs[n-1];if(t<ts[k])k=0;while(t>ts[k+1])k++;const h=ts[k+1]-ts[k],x=(t-ts[k])/h,x2=x*x,x3=x2*x;
     return vs[k]*(2*x3-3*x2+1)+m[k]*h*(x3-2*x2+x)+vs[k+1]*(3*x2-2*x3)+m[k+1]*h*(x3-x2);};}
-function makeFlight(keys){
+/* a key with `cut` starts a new path: the camera is simply somewhere else, and nothing is blended across it */
+function makeFlight(all){
+  const segs=[];all.forEach(k=>{if(!segs.length||k.cut)segs.push([]);segs[segs.length-1].push(k);});const T0=segs.map(s=>s[0].t),fly=segs.map(path);
+  const at=t=>{let i=0;while(i+1<T0.length&&t>=T0[i+1])i++;return i;};const F=(t,...o)=>fly[at(t)](t,...o);F.start=t=>T0[at(t)];return F;
+}
+function path(keys){
   const ts=keys.map(k=>k.t),ch=(f,g)=>(g||mono)(ts,keys.map(f)),V=n=>[0,1,2].map(i=>ch(k=>k[n][i]));
   /* the eye is held as target + direction x exp(log distance): a pull from two metres to a whole planet stays smooth */
   const rel=keys.map(k=>{const d=[0,1,2].map(i=>k.p[i]-k.q[i]),r=Math.hypot(...d);return{r:Math.log(r),d:d.map(x=>x/r)};});
@@ -218,7 +223,7 @@ export function createFilm(host,film){
   function pose(t,s,fresh){
     /* where the camera was a 1/96 s earlier: a 180-degree shutter at 48 frames, whatever the machine's own rate */
     const blurOn=TIERS[tier].dof&&!RM&&playingOrHeld();
-    if(blurOn){aim(Math.max(fl?0:s.t0,t-1/96),fl?shotAt(Math.max(0,t-1/96)):s);   /* never back across a cut */
+    if(blurOn){const b=Math.max(fl?fl.start(t):s.t0,t-1/96);aim(b,fl?shotAt(b):s);   /* never back across a cut */
       pvPrev.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);rot(rvPrev);}
     const r=aim(t,s); pvNow.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);rot(rvNow);if(!blurOn){pvPrev.copy(pvNow);rvPrev.copy(rvNow);}
     skyCam.near=film.skyNear||10;skyCam.far=film.skyFar||1e6;skyCam.position.copy(camera.position);skyCam.quaternion.copy(camera.quaternion);skyCam.updateProjectionMatrix();skyCam.updateMatrixWorld(true);
@@ -295,7 +300,7 @@ export function createFilm(host,film){
   const capEls=shots.map(s=>{if(!s.cap)return null;const c=s.cap,d=document.createElement('div');d.className='film-cap '+(c.at||'bl')+(c.big?' big':'');
     const era=x=>'<section style="--e:'+x.c+'"><h2>'+esc(x.t)+'</h2>'+x.rows.map(q=>'<p>'+esc(q)+'</p>').join('')+'</section>';
     d.innerHTML=(c.era?era(c.era):'')+(c.eras?c.eras.map(era).join(''):'')+(c.t?'<h2>'+esc(c.t)+'</h2>':'')+(c.d?'<p>'+esc(c.d)+'</p>':'')+(c.rows?'<dl>'+c.rows.map(r=>'<div>'+(r[2]?'<s style="background:'+r[2]+'"></s>':'')+'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join('')+'</dl>':'')+(c.sum?'<ul>'+c.sum.map(r=>'<li><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></li>').join('')+'</ul>':'');
-    caps.appendChild(d);return {d,big:!!c.big,rows:c.rows&&c.rows.some(r=>r[3])?[...d.querySelectorAll('dl div')]:null,items:c.sum?[...d.querySelectorAll('li')]:c.eras?[...d.querySelectorAll('section')]:null};});
+    caps.appendChild(d);return {d,big:!!c.big,items:c.sum?[...d.querySelectorAll('li')]:c.eras?[...d.querySelectorAll('section')]:null};});
   const titles=shots.filter(s=>s.title).map(s=>{const d=document.createElement('div');d.className='film-cap cc big';d.innerHTML='<h2>'+esc(s.title.t)+'</h2>';caps.appendChild(d);return {s,d};});
   const NS='http://www.w3.org/2000/svg',el=(k,a)=>{const n=document.createElementNS(NS,k);for(const x in a)n.setAttribute(x,a[x]);return n;};
   const dims=[];shots.forEach(s=>(s.dims||[]).forEach(d=>{const g=el('g',{opacity:0}),l=el('line',{}),a=el('line',{}),b=el('line',{}),t=el('text',{'text-anchor':'middle'});t.textContent=d.l;g.append(l,a,b,t);svg.appendChild(g);dims.push({s,d,g,l,a,b,t,A:v3(d.a),B:v3(d.b)});}));
@@ -306,7 +311,7 @@ export function createFilm(host,film){
     const a=t-s.t0,b=s.t1-t,cw=host.clientWidth,ch=host.clientHeight;
     if(film.stages){let k=-1;if(!s.views)film.stages.forEach((x,i)=>{if(shots.find(q=>q.id===x.at).t0<=s.t0)k=i;});stEls.forEach((x,i)=>x.classList.toggle('on',i===k));ui.classList.toggle('in-stage',k>=0);}
     capEls.forEach((c,i)=>{if(!c)return;const on=shots[i]===s,del=shots[i].cap.in??.7,o=on?Math.min(smooth((a-del)/.8),smooth(((shots[i].cap.out?shots[i].cap.out-a:b)-.15)/(c.big?1.4:.55))):0;c.d.style.opacity=o;c.d.style.visibility=o>0?'visible':'hidden';
-      c.d.style.transform=RM?'none':'translateY('+((1-smooth((a-del)/1.1))*10).toFixed(2)+'px)';if(c.rows)c.rows.forEach((x,k)=>x.style.opacity=on?smooth((a-(shots[i].cap.rows[k][3]||0))/.7):0);if(c.items)c.items.forEach((x,k)=>x.style.opacity=on?smooth((a-del-.5-k*(shots[i].cap.step??1.2))/.7):0);});
+      c.d.style.transform=RM?'none':'translateY('+((1-smooth((a-del)/1.1))*10).toFixed(2)+'px)';if(c.items)c.items.forEach((x,k)=>x.style.opacity=on?smooth((a-del-.5-k*(shots[i].cap.step??1.2))/.7):0);});
     titles.forEach(({s:q,d})=>{const o=q===s?Math.min(smooth((a-q.title.in)/.8),smooth((q.title.out-a)/1)):0;d.style.opacity=o;d.style.visibility=o>0?'visible':'hidden';});
     dims.forEach(m=>{const del=m.d.in??1.2,o=m.s===s?Math.min(smooth((a-del)/.4),smooth((b-.2)/.5)):0;m.g.setAttribute('opacity',o.toFixed(3));if(!o)return;
       const k=smooth((a-del)/1.3),fp=m.d.f??.5;n1.lerpVectors(m.A,m.B,.5-.5*k).project(camera);n2.lerpVectors(m.A,m.B,.5+.5*k).project(camera);if(n1.z>1||n2.z>1){m.g.setAttribute('opacity',0);return;}
@@ -325,10 +330,11 @@ export function createFilm(host,film){
   function clipTick(s,raw,dt){
     if(!vid)return dt*rate;
     if(!s.clip||!playing||document.hidden){if(!vid.paused)vid.pause();vWait=0;return dt*rate;}
-    vid.playbackRate=rate;if(Math.abs(vid.currentTime-(time-s.t0))>.25)vid.currentTime=time-s.t0;
+    vid.playbackRate=rate;if(Math.abs(vid.currentTime-(time-s.t0))>.3)vid.currentTime=time-s.t0;
     if(vid.paused&&!vid.ended){const p=vid.play();if(p)p.catch(()=>{});}
     if(vid.readyState<3&&!vid.error&&vWait<3){vWait+=Math.min(raw,.25);return 0;}
-    return dt*rate;}
+    /* the film follows the footage, so the footage never has to jump to keep up */
+    return vid.paused||vid.ended||vid.error||vid.readyState<3?dt*rate:Math.max(0,Math.min(.25*rate,vid.currentTime-(time-s.t0)));}
 
   /* ---------------- playback ---------------- */
   const RATES=[1,1.5,2];let rate=film.rate||1;try{rate=RATES.find(r=>r===+localStorage.getItem('film-rate'))||rate;}catch(e){}

@@ -18,48 +18,40 @@ const over=(back,side,km)=>{const a=back*Math.PI/180,b=side*1000/RE,r=RE+km*1000
 const O=[0,0,0], C=[0,CY,0], pole=new T.Vector3(Math.cos(Math.PI/6),.5,0);
 const planet=(D,shift)=>{const d=new T.Vector3(-.5,.866,0).addScaledVector(pole,.20).addScaledVector(new T.Vector3(0,0,1),-.20).normalize(),r=new T.Vector3().crossVectors(d.clone().negate(),pole).normalize();
   const q=new T.Vector3(0,CY,0).addScaledVector(r,shift*RE);return {q:q.toArray(),p:q.clone().addScaledVector(d,D*RE).toArray()};};
-const P1=planet(5.7,-.78),P2=planet(5.9,1.05),P3=planet(6.2,1.10),up=pole.toArray(),Z=[0,0,1],Y=[0,1,0];
+const P1=planet(5.7,-.78),P2=planet(5.9,1.05),P3=planet(6.2,1.10),up=pole.toArray(),Y=[0,1,0];
 
 /* a pose over the ground, looking toward the satellite, with the horizon a chosen angle below the middle of the frame */
 const skim=(back,side,km,limb)=>{const p=over(back,side,km),P=new T.Vector3(...p),u=P.clone().sub(new T.Vector3(...C)),r=u.length();u.normalize();
   const el=Math.asin(P.clone().negate().normalize().dot(u)),dip=Math.acos(Math.min(1,RE/r));return {p,q:O,pitch:-dip+limb*Math.PI/180-el};};
 
 const flight=[
-  /* sunrise, already up, and straight down to the string */
-  {t:D,      ...skim(34,30,380,5),    fov:46, exp:2.4, roll:.03, bloom:.06, sway:1.4},
-  {t:D+2.4,  ...skim(29,0,430,4),     exp:1.4, roll:.02},
-  {t:D+4.2,  p:[120000,98000,-250000], q:O, pitch:-.08, fov:50, exp:1.1, roll:.07},
-  {t:D+5.8,  p:[1500,430,-520],   q:O, pitch:-.10, fov:52, exp:1, roll:.14, bloom:.05},
-  {t:D+7.4,  p:[430,66,-6],       q:[30,-6,0], pitch:-.01, fov:50, roll:-.08, focus:120},
-  /* the satellite */
-  {t:D+9.4,  p:[92,40,46],        q:O, pitch:0, fov:40, roll:0, ao:1.2, aoK:.7, sway:1},
-  {t:D+13,   p:[52,27,50],        q:[0,0,0], fov:40, ao:1.2},
+  /* sunrise: almost still, under the title */
+  {t:D,      ...skim(34,30,380,5),    fov:46, exp:2.2, bloom:.06, sway:.5},
+  {t:D+6,    ...skim(30,16,396,4.6),  exp:1.5},
+  /* the satellite: straight in. From here to the laser the eye keeps to one side and never turns away */
+  {t:D+6,    cut:1, p:[330,122,165], q:O, fov:40, ao:1.2, aoK:.7, sway:.5},
+  {t:D+10,   p:[112,46,66],       q:O},
+  {t:D+13,   p:[56,26,40],        q:[0,0,0]},
   /* compute */
-  {t:D+15.6, p:[10.6,7.2,14],     q:[2,1.4,2.6], fov:38, ao:.5, aper:.05, roll:.06, exp:1.12},
-  {t:D+17.6, p:[5.0,3.4,5.4],     q:[2.1,1.15,2.5], fov:36, ao:.28, aoK:.9, aper:.16, roll:.02, exp:1.25},
-  {t:D+19.6, p:[3.35,2.30,3.1],   q:[1.72,1.08,1.50], fov:34, ao:.2, aper:.24, focus:2.4, sway:.6, exp:1.35},
-  {t:D+21.4, p:[3.6,2.55,2.7],    q:[1.70,1.08,.80], fov:35, ao:.2, aper:.20, focus:2.7},
-  {t:D+23.2, p:[7.2,5.2,7.8],     q:[2.8,1.3,1.4], up:[0,1,.12], fov:40, ao:.4, aper:.05, focus:8.4, exp:1.1, sway:1},
-  /* solar: the wing becomes the ground */
-  {t:D+24.8, p:[10.4,3.5,9.6],    q:[13,1.2,1.0], up:[.45,.62,.64], fov:46},
-  {t:D+26.4, p:[14,1.0,6.0],      q:[23,1.0,1.0], up:[.3,.05,.95], fov:50, ao:.4, aper:.0, roll:.10, focus:10, sway:1.5},
-  {t:D+28.2, p:[22,-3.4,2.7],     q:[33,-1.2,.7], up:Z, fov:54, ao:.3, roll:-.08},
-  {t:D+29.1, p:[33.5,-5.0,3.4],   q:[42,1.0,.4], up:Z, fov:54, roll:-.10, exp:1},
-  {t:D+31.2, p:[41,-1,13],       q:[39,.5,0], up:[.7,.6,.4], fov:52, roll:-.08},
-  {t:D+33.0, p:[38,12,24],       q:[16,1,0], up:[.1,.97,.2], fov:46, ao:.8, roll:-.06},
+  {t:D+16,   p:[11.4,7.6,12.2],   q:[2,1.4,2.4], fov:38, ao:.5, aper:.05, exp:1.12},
+  {t:D+18.2, p:[5.3,3.7,5.3],     q:[2.0,1.15,2.2], fov:36, ao:.28, aoK:.9, aper:.16, exp:1.25},
+  {t:D+20.2, p:[4.0,2.8,3.7],     q:[1.75,1.08,1.45], ao:.2, aper:.20, exp:1.35},
+  {t:D+22,   p:[4.1,2.9,3.5],     q:[1.75,1.08,1.2], ao:.2, aper:.18},
+  {t:D+23.8, p:[8.6,5.4,8.4],     q:[3.4,1.2,1.4], fov:40, ao:.4, aper:.05, exp:1.1},
+  /* solar: back and along the wing */
+  {t:D+26.4, p:[31,11.5,24],      q:[17,.6,0], fov:44, ao:.8, aper:0, exp:1},
+  {t:D+30,   p:[40,11,22.5],      q:[25,0,0]},
   /* the radiator */
-  {t:D+34.3, p:[23,21,12],        q:[0,2,-.5], up:Y, fov:42, ao:.6, roll:.05, sway:1},
-  {t:D+36.8, p:[10.5,15.6,5.6],   q:[0,8.5,-1.2], up:Y, fov:42, ao:.4},
-  {t:D+38.9, p:[9.2,9.5,10.8],    q:[1.6,2.4,4.4], up:Y, fov:42, ao:.4, roll:.05, focus:12},
-  /* the links: up to the aperture, then out along the beam to the next machine */
-  {t:D+41.2, p:[4.35,2.35,7.55],  q:[2.45,1.74,6.05], up:Y, fov:38, ao:.2, aoK:.9, aper:.10, focus:2.3, roll:0, sway:.6},
-  {t:D+42.8, p:[3.15,2.42,8.15],  q:[2.75,1.76,6.10], up:Y, fov:40, focus:2.2},
-  {t:D+44.4, p:[1.75,2.42,7.35],  q:[5.2,1.70,6.12], up:Y, pitch:0, fov:46, aper:.05, focus:3},
-  {t:D+46.4, p:[96,6.2,10.5],     q:[176,1.0,5.5], up:Y, pitch:-.13, fov:56, aper:0, focus:80, roll:.10, sway:1.4},
-  {t:D+48.8, p:[405,44,46],       q:[520,-4,0], up:Y, pitch:-.03, fov:52, ao:.8, roll:-.12, focus:130},
+  {t:D+33.6, p:[31,16.5,18],      q:[4,4,0], fov:42},
+  {t:D+36.6, p:[15.5,14,9.6],     q:[0,6.6,-.6], ao:.5},
+  /* the links: in to the aperture, a pause, and back out along the beam */
+  {t:D+39.6, p:[8.2,5.4,9.6],     q:[1.9,2.2,5.0], fov:40, ao:.3, aoK:.9, aper:.04},
+  {t:D+41.6, p:[4.5,2.7,7.7],     q:[2.45,1.76,6.0], fov:38, ao:.2, aper:.10},
+  {t:D+43.4, p:[4.8,2.8,8.0],     q:[2.5,1.76,5.95], aper:.10},
+  {t:D+48,   p:[150,46,96],       q:[14,0,2], fov:44, ao:.8, aper:0},
   /* one move from the string of ten to the orbits of thousands */
-  {t:D+51.8, p:[-250,300,330],    q:[560,0,0], up:Y, pitch:0, fov:42, ao:0, roll:.04, sway:1},
-  {t:D+54.8, p:[-1500,1080,840],  q:[620,-20,0], up:Y, fov:42, roll:0},
+  {t:D+48,   cut:1, p:[-170,190,250], q:[470,0,0], up:Y, fov:42, sway:.5},
+  {t:D+54.8, p:[-1500,1080,840],  q:[620,-20,0], up:Y, fov:42},
   {t:D+58,   p:[-420000,800000,60000], q:O, up:[.75,.66,0], fov:38, exp:1.05, sway:.5},
   {t:D+61.2, p:P1.p, q:P1.q, up, fov:26, exp:1.25, sway:.3},
   {t:D+66,   p:planet(5.6,-.86).p, q:planet(5.6,-.86).q, up, fov:26, exp:1.3},
@@ -70,14 +62,14 @@ const flight=[
 const SPAN={a:[-(GAP+WL),-WH/2-1.4,.4],b:[GAP+WL,-WH/2-1.4,.4],l:'75 m · 246 ft',side:1}, TALL={a:[0,-RH/2,RD/2+1.1],b:[0,RH/2,RD/2+1.1],l:'30 m · 98 ft',side:-1,f:.86,off:58};
 const shotsAt=base=>[
   {id:'reuse', dur:D, clip:base+'films/starship.mp4', cap:{t:'Reusable rockets unlock new uses of space',in:.4}},
-  {id:'dawn',  dur:6, cap:{t:'Orbital data centers are one of the largest',big:1,at:'cc',in:.2,out:3.9}, fadeIn:.7},
-  {id:'sat',   dur:7, cap:{t:'AI satellite',in:1.2}, dims:[{...SPAN,in:2.2},{...TALL,in:2.8}]},
+  {id:'dawn',  dur:6, cap:{t:'Data centers will be built in space',big:1,at:'cc',in:.2,out:4.8}, fadeIn:.7, fadeOut:.5},
+  {id:'sat',   dur:7, cap:{t:'AI satellite',in:1.2}, dims:[{...SPAN,in:2.2},{...TALL,in:2.8}], fadeIn:.6},
   {id:'rack',  dur:10.5, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:.6}},
   {id:'wings', dur:7.5, cap:{t:'High-efficiency solar arrays',in:.8}},
   {id:'sheet', dur:7.5, cap:{t:'Deployable liquid radiator',d:'Rejects heat into the vacuum of space.',in:.8}},
-  {id:'laser', dur:9.5, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:.8}},
-  {id:'string',dur:19, cap:{t:'Data center constellation',d:'Satellites fly in tight formation, pooling their compute into one AI workload.',in:.8,rows:[
-    ['Cluster','~10 satellites'],['Between them','~10 Tb/s'],['Orbit','Dawn-dusk, always in sunlight','#9fe6ff',9.6],['Starlink','Lower shells','#8b96a8',10.6]]}},
+  {id:'laser', dur:9.5, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:.8}, fadeOut:.45},
+  {id:'string',dur:8.5, cap:{t:'Data center constellation',d:'Satellites fly in tight formation, pooling their compute into one AI workload.',rows:[['Cluster','~10 satellites'],['Between them','~10 Tb/s'],['Backhaul','Laser links']],in:.8}, fadeIn:.6},
+  {id:'orbits',dur:10.5, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:.9}},
   {id:'gw',    dur:14, cap:{at:'cr',sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],in:2,step:1.3}, fadeOut:2.2}
 ];
 
