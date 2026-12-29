@@ -64,7 +64,7 @@ still slop.
   `footprint.mp3`.
 - `public/vendor/three/` — three.js r188 as ES modules, through the import map. `public/vendor/fonts/`.
 - `public/download/orbital-compute.html` — the space film as one file that opens offline. **Rebuild it after any change to that
-  film**: `python3 tools/offline/pack.py`.
+  film**: `python3 tools/offline/pack.py`. It always opens at 1.5×, whatever speed the viewer chose before.
 - `public/credits.txt` — licences. Keep it true when an asset changes.
 - `tools/score/` — `orchestra.py` renders a piece (`space.py`, `footprint.py`) from CC0 samples.
 - `tools/narration/` — `voice.py` records a script (`space.py`) in one designed voice (Qwen3-TTS); `narrate.py` mixes the takes over the score.

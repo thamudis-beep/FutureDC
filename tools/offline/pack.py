@@ -36,6 +36,7 @@ const ASSET=p=>{{const e=document.querySelector('[data-a="'+p+'"]'),s=e.textCont
 </script>
 <script type="module">
 import {{createFilm}} from 'film-engine';import film from 'film-space';
+try{{localStorage.removeItem('film-rate');}}catch(e){{}}   /* the file always opens at the film's own speed */
 const f=createFilm(document.querySelector('.film'),film(''));document.querySelector('.after button').onclick=()=>f.play();
 </script></body></html>
 '''
