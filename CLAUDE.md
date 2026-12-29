@@ -100,7 +100,8 @@ the mast. The casings dock once and stay. Laser links are real beams between nam
 them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-synchronous band leads, Starlink is
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
-**The 60-second cut** (90 s of film, watched at 1.5×). It opens on the first principle: reusability and Starship unlock uses of
+**The 48-second cut** (72 s of film, watched at 1.5×). Satellite to laser is 16 of the 48 seconds: "dwell too much on it", do not
+slow it down again. It opens on the first principle: reusability and Starship unlock uses of
 space, and "Data centers will be built in space"; that is the transition into the flight. `starship.mp4` (9 s,
 silent) is one clip the user supplied: launch and both catches side by side. It plays at its real speed at 1.5×, 60 even frames a
 second; a second, handheld clip was dropped as jerky. **The camera must not swing**: the user rejected fast turns. It keeps to one

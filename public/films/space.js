@@ -29,45 +29,41 @@ const flight=[
   {t:D,      ...skim(34,30,380,5),    fov:46, exp:2.2, bloom:.06, sway:.5},
   {t:D+6,    ...skim(30,16,396,4.6),  exp:1.5},
   /* the satellite: straight in. From here to the laser the eye keeps to one side and never turns away */
-  {t:D+6,    cut:1, p:[330,122,165], q:O, fov:40, ao:1.2, aoK:.7, sway:.5},
-  {t:D+10,   p:[112,46,66],       q:O},
-  {t:D+13,   p:[56,26,40],        q:[0,0,0]},
+  {t:D+6,    cut:1, p:[250,92,125], q:O, fov:40, ao:1.2, aoK:.7, sway:.5},
+  {t:D+9,    p:[104,43,61],       q:O},
+  {t:D+11,   p:[52,25,37],        q:[0,0,0]},
   /* compute */
-  {t:D+16,   p:[11.4,7.6,12.2],   q:[2,1.4,2.4], fov:38, ao:.5, aper:.05, exp:1.12},
-  {t:D+18.2, p:[5.3,3.7,5.3],     q:[2.0,1.15,2.2], fov:36, ao:.28, aoK:.9, aper:.16, exp:1.25},
-  {t:D+20.2, p:[4.0,2.8,3.7],     q:[1.75,1.08,1.45], ao:.2, aper:.20, exp:1.35},
-  {t:D+22,   p:[4.1,2.9,3.5],     q:[1.75,1.08,1.2], ao:.2, aper:.18},
-  {t:D+23.8, p:[8.6,5.4,8.4],     q:[3.4,1.2,1.4], fov:40, ao:.4, aper:.05, exp:1.1},
-  /* solar: back and along the wing */
-  {t:D+26.4, p:[31,11.5,24],      q:[17,.6,0], fov:44, ao:.8, aper:0, exp:1},
-  {t:D+30,   p:[40,11,22.5],      q:[25,0,0]},
-  /* the radiator */
-  {t:D+33.6, p:[31,16.5,18],      q:[4,4,0], fov:42},
-  {t:D+36.6, p:[15.5,14,9.6],     q:[0,6.6,-.6], ao:.5},
-  /* the links: in to the aperture, a pause, and back out along the beam */
-  {t:D+39.6, p:[8.2,5.4,9.6],     q:[1.9,2.2,5.0], fov:40, ao:.3, aoK:.9, aper:.04},
-  {t:D+41.6, p:[4.5,2.7,7.7],     q:[2.45,1.76,6.0], fov:38, ao:.2, aper:.10},
-  {t:D+43.4, p:[4.8,2.8,8.0],     q:[2.5,1.76,5.95], aper:.10},
-  {t:D+48,   p:[150,46,96],       q:[14,0,2], fov:44, ao:.8, aper:0},
+  {t:D+13.4, p:[10.6,7.1,11.2],   q:[2,1.4,2.4], fov:38, ao:.5, aper:.05, exp:1.12},
+  {t:D+14.9, p:[5.6,3.9,5.6],     q:[2.0,1.15,2.1], fov:36, ao:.28, aoK:.9, aper:.16, exp:1.3},
+  {t:D+16.5, p:[5.6,3.9,5.4],     q:[2.0,1.1,1.8], ao:.28, aper:.14},
+  /* one pull back takes in the wing, then the radiator */
+  {t:D+19,   p:[30,11.5,25],      q:[14,.8,0], fov:44, ao:.8, aper:0, exp:1},
+  {t:D+21.2, p:[33,13,24],        q:[14,1.2,0]},
+  {t:D+23.4, p:[25,15,17],        q:[3,4.2,0], fov:42},
+  {t:D+25,   p:[17,12.4,12],      q:[.8,4.4,.8], ao:.5},
+  /* the links: in to the aperture, and back out along the beam */
+  {t:D+27.2, p:[5.3,3.2,8.2],     q:[2.45,1.8,5.8], fov:38, ao:.2, aoK:.9, aper:.10},
+  {t:D+28.2, p:[5.4,3.2,8.4],     q:[2.5,1.78,5.7], aper:.10},
+  {t:D+30,   p:[46,16,34],        q:[8,.6,2.4], fov:44, ao:.8, aper:0},
   /* one move from the string of ten to the orbits of thousands */
-  {t:D+48,   cut:1, p:[-170,190,250], q:[470,0,0], up:Y, fov:42, sway:.5},
-  {t:D+54.8, p:[-1500,1080,840],  q:[620,-20,0], up:Y, fov:42},
-  {t:D+58,   p:[-420000,800000,60000], q:O, up:[.75,.66,0], fov:38, exp:1.05, sway:.5},
-  {t:D+61.2, p:P1.p, q:P1.q, up, fov:26, exp:1.25, sway:.3},
-  {t:D+66,   p:planet(5.6,-.86).p, q:planet(5.6,-.86).q, up, fov:26, exp:1.3},
-  {t:D+69.6, p:P2.p, q:P2.q, up, fov:26},
-  {t:D+81,   p:P3.p, q:P3.q, up, fov:26}
+  {t:D+30,   cut:1, p:[-170,190,250], q:[470,0,0], up:Y, fov:42, sway:.5},
+  {t:D+36.8, p:[-1500,1080,840],  q:[620,-20,0], up:Y, fov:42},
+  {t:D+40,   p:[-420000,800000,60000], q:O, up:[.75,.66,0], fov:38, exp:1.05, sway:.5},
+  {t:D+43.2, p:P1.p, q:P1.q, up, fov:26, exp:1.25, sway:.3},
+  {t:D+48,   p:planet(5.6,-.86).p, q:planet(5.6,-.86).q, up, fov:26, exp:1.3},
+  {t:D+51.6, p:P2.p, q:P2.q, up, fov:26},
+  {t:D+63,   p:P3.p, q:P3.q, up, fov:26}
 ];
 
 const SPAN={a:[-(GAP+WL),-WH/2-1.4,.4],b:[GAP+WL,-WH/2-1.4,.4],l:'75 m · 246 ft',side:1}, TALL={a:[0,-RH/2,RD/2+1.1],b:[0,RH/2,RD/2+1.1],l:'30 m · 98 ft',side:-1,f:.86,off:58};
 const shotsAt=base=>[
   {id:'reuse', dur:D, clip:base+'films/starship.mp4', cap:{t:'Reusable rockets unlock new uses of space',in:.4}},
   {id:'dawn',  dur:6, cap:{t:'Data centers will be built in space',big:1,at:'cc',in:.2,out:4.8}, fadeIn:.7, fadeOut:.5},
-  {id:'sat',   dur:7, cap:{t:'AI satellite',in:1.2}, dims:[{...SPAN,in:2.2},{...TALL,in:2.8}], fadeIn:.6},
-  {id:'rack',  dur:10.5, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:.6}},
-  {id:'wings', dur:7.5, cap:{t:'High-efficiency solar arrays',in:.8}},
-  {id:'sheet', dur:7.5, cap:{t:'Deployable liquid radiator',d:'Rejects heat into the vacuum of space.',in:.8}},
-  {id:'laser', dur:9.5, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:.8}, fadeOut:.45},
+  {id:'sat',   dur:5, cap:{t:'AI satellite',in:.7}, dims:[{...SPAN,in:1.2},{...TALL,in:1.6}], fadeIn:.6},
+  {id:'rack',  dur:6.2, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:.3}},
+  {id:'wings', dur:4, cap:{t:'High-efficiency solar arrays',in:.3}},
+  {id:'sheet', dur:4, cap:{t:'Deployable liquid radiator',d:'Rejects heat into the vacuum of space.',in:.2}},
+  {id:'laser', dur:4.8, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:.2}, fadeOut:.45},
   {id:'string',dur:8.5, cap:{t:'Data center constellation',d:'Satellites fly in tight formation, pooling their compute into one AI workload.',rows:[['Cluster','~10 satellites'],['Between them','~10 Tb/s'],['Backhaul','Laser links']],in:.8}, fadeIn:.6},
   {id:'orbits',dur:10.5, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:.9}},
   {id:'gw',    dur:14, cap:{at:'cr',sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],in:2,step:1.3}, fadeOut:2.2}
@@ -91,8 +87,8 @@ export default base=>({
     /* the casings: closed everywhere but over the four near trays, which fly in and dock once */
     const lids=[];SLOTS.forEach((z,i)=>[1,-1].forEach(s=>lids.push({z,s,open:s===1&&i>=4?i-3:0})));
     const lm=Object.entries(lidGeos()).map(([k,g])=>{const m=new T.InstancedMesh(g,M[k],lids.length);m.castShadow=!/led/.test(k);m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m;});
-    const mat=new T.Matrix4(),mr=new T.Matrix4().makeRotationY(Math.PI),D0=D+20.4;let lastPull='';
-    function dock(t){let key='';const pull=lids.map(l=>{if(!l.open)return 0;const a=D0+(l.open-1)*.35,u=Math.max(0,Math.min(1,(t-a)/2.1)),e=1-Math.pow(1-u,3);const v=(1-e)*(3.1+l.open*.12);key+=v.toFixed(3)+',';return v;});
+    const mat=new T.Matrix4(),mr=new T.Matrix4().makeRotationY(Math.PI),D0=D+14.7;let lastPull='';
+    function dock(t){let key='';const pull=lids.map(l=>{if(!l.open)return 0;const a=D0+(l.open-1)*.2,u=Math.max(0,Math.min(1,(t-a)/1.6)),e=1-Math.pow(1-u,3);const v=(1-e)*(3.1+l.open*.12);key+=v.toFixed(3)+',';return v;});
       if(key===lastPull)return false;lastPull=key;lids.forEach((l,i)=>{mat.makeTranslation(HX+.02+pull[i],1.12,l.s*l.z);if(l.s<0)mat.premultiply(mr);lm.forEach(m=>m.setMatrixAt(i,mat));});lm.forEach(m=>m.instanceMatrix.needsUpdate=true);return true;}
     dock(0);
 
@@ -144,7 +140,7 @@ export default base=>({
       update(t,s,u,e,cam){renderer.getDrawingBufferSize(sz);const dpr=renderer.getPixelRatio(),d=cam.position.length();
                 sky.update(t,cam,sz.x,sz.y,dpr);this.moving=dock(t);scene.visible=d<1.2e6;
         beamU.t.value=t;beamU.res.value.copy(sz);beamU.a.value=sm((t-(D+4.6))/2)*(1-sm((d-9000)/40000));apU.dpr.value=dpr;glU.t.value=t;glU.dpr.value=dpr;
-        const o=sm((t-(D+57.4))/3);sky.U.dim.value=o;ai.set(o,t*.012);sl.set(o,t*.012);
+        const o=sm((t-(D+39.4))/3);sky.U.dim.value=o;ai.set(o,t*.012);sl.set(o,t*.012);
         sky.starK.value=.10+.10*o;},
       dispose(){env.dispose();sky.noise.dispose();}};
   }
