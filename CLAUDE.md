@@ -110,10 +110,10 @@ footage and needs their permission before it is public. Keep the "Sun-synchronou
 
 - **Starship** (`starship.js`): the ship in orbit, a "PEZ dispenser" slot under the nose, 40 folded satellites out one by one, and one small mark
   lit for each (the user's reference was a chart of launches with one rocket per launch). The satellites cast no shadow: on the hull it read as camouflage.
-- **Timeline**: one unit, GW a year, bars to one scale, years evenly spaced. 1, 10 and 100 GW a year are Musk's stated aims (SpaceX event,
-  8 June 2026: by the end of 2027, about two and a half years out, about three and a half years out; he said it was not a promise). Q4 2027 first
-  launch and "significant scale in 2028" are his post of 24 August 2026. SpaceX's own filing says "as early as 2028", and 100 GW a year needing
-  thousands of launches a year. FCC approval for up to 1 million satellites: 25 November 2026. Read in search results and press reports, not at the source.
+- **Timeline**: the user's own estimates: 2027 pilot, then 0.5, 1.5, 4 and 8 GW in 2028 to 2031. Years run left to right on every
+  screen, phones too ("timelines we do w x axis horizontal"), evenly spaced, bars to one scale, marked
+  "Our estimates". On the right, where the 1 GW figures stood, never
+  across the page; the Earth stays on the left. Time on the x axis, "Cumulative GWs" on the y axis: running totals, not added per year. Musk's targets (1, 10, 100 GW a year) were tried and rejected: "100gw is not happening". Do not bring them back.
 
 **This cut is silent for now** ("ignore audio"): `space.mp3` and `space-narrated.mp3` belong to the earlier 157 s cut and must be re-timed before `music`
 goes back into `space.js`.

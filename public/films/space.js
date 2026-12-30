@@ -20,7 +20,7 @@ const over=(back,side,km)=>{const a=back*Math.PI/180,b=side*1000/RE,r=RE+km*1000
 const O=[0,0,0], C=[0,CY,0], pole=new T.Vector3(Math.cos(Math.PI/6),.5,0);
 const planet=(D,shift)=>{const d=new T.Vector3(-.5,.866,0).addScaledVector(pole,.20).addScaledVector(new T.Vector3(0,0,1),-.20).normalize(),r=new T.Vector3().crossVectors(d.clone().negate(),pole).normalize();
   const q=new T.Vector3(0,CY,0).addScaledVector(r,shift*RE);return {q:q.toArray(),p:q.clone().addScaledVector(d,D*RE).toArray()};};
-const P1=planet(5.7,-.78),P2=planet(5.9,1.05),P3=planet(6.1,1.10),P4=planet(10.8,1.75),P5=planet(11.1,1.8),up=pole.toArray(),Y=[0,1,0];
+const P1=planet(5.7,-.78),P2=planet(5.9,1.05),P3=planet(6.1,1.10),up=pole.toArray(),Y=[0,1,0];
 
 /* a pose over the ground, looking toward the satellite, with the horizon a chosen angle below the middle of the frame */
 const skim=(back,side,km,limb)=>{const p=over(back,side,km),P=new T.Vector3(...p),u=P.clone().sub(new T.Vector3(...C)),r=u.length();u.normalize();
@@ -56,11 +56,9 @@ const flight=[
   /* Starship, letting go */
   {t:L,      cut:1, p:[44,27,62], q:[9,3.5,4], up:Y, fov:40, exp:1.05, ao:1.2, aoK:.8, sway:.4},
   {t:G,      p:[50,24,70],        q:[11,2.5,6], up:Y},
-  /* the planet again: the ring fills to a gigawatt, then the dates run under it */
+  /* the planet again: the ring fills to a gigawatt, then the years take the figures' place */
   {t:G,      cut:1, p:P2.p, q:P2.q, up, fov:26, exp:1.3, sway:.3},
-  {t:W-.5,   p:P3.p, q:P3.q, up, fov:26, pitch:0},
-  {t:W+3,    p:P4.p, q:P4.q, up, fov:26, pitch:-.095},
-  {t:W+10.5, p:P5.p, q:P5.q, up, fov:26, pitch:-.095}
+  {t:W+10.5, p:P3.p, q:P3.q, up, fov:26}
 ];
 
 const SPAN={a:[-(GAP+WL),-WH/2-1.4,.4],b:[GAP+WL,-WH/2-1.4,.4],l:'75 m · 246 ft',side:1}, TALL={a:[0,-RH/2,RD/2+1.1],b:[0,RH/2,RD/2+1.1],l:'30 m · 98 ft',side:-1,f:.86,off:58};
@@ -76,7 +74,7 @@ const shotsAt=base=>[
   {id:'orbits',dur:7.2, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:.5}, fadeOut:.4},
   {id:'launch',dur:G-L, live:1, slide:[.24,.36,0], cap:{at:'cr',grid:{n:40,l:'AI satellites / launch',at:DEAL-L+.2,step:STEP},in:.5}, fadeIn:.5, fadeOut:.4},
   {id:'gw',    dur:W-G, slide:[.58,.46,-.42], cap:{at:'cr',sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],in:.1,step:1}, fadeIn:.5},
-  {id:'when',  dur:10.5, slide:[.58,.46,-.42], cap:{at:'when',time:[['2026','Cleared','FCC approves up to 1 million satellites',0],['2027','Pilot','First launch in Q4',1],['2028','Scaled production','Launches at significant scale',10],['2030','Full scale','Thousands of launches a year',100]],goal:'GW a year: the rates Elon Musk is aiming for',in:.9,step:1.25}, fadeOut:1.6}
+  {id:'when',  dur:10.5, slide:[.58,.46,-.42], cap:{at:'when',time:[['2027','Pilot',0],['2028','Scaled production',.5],['2029','',1.5],['2030','',4],['2031','',8]],axis:'Cumulative GWs',goal:'Our estimates',in:.9,step:1}, fadeOut:1.6}
 ];
 
 export default base=>({
