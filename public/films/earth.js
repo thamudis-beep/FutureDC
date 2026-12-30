@@ -118,12 +118,13 @@ export function makeSky({renderer,base,sunDir,sunE,lat,lon,az=0,altitude}){
     const a=new T.Vector3(),b=new T.Vector3();
     spec.forEach(s=>{for(let p=0;p<s.planes;p++){const raan=s.spread!=null?(s.planes>1?s.spread*(p/(s.planes-1)-.5)*Math.PI/180:0):p/s.planes*Math.PI*2;e.set(s.inc*Math.PI/180,raan,0,'YXZ');q.setFromEuler(e).premultiply(ax);a.set(1,0,0).applyQuaternion(q);b.set(0,0,1).applyQuaternion(q);
       for(let k=0;k<s.per;k++){pl.push(a.x,a.y,a.z,b.x);pr.push(b.y,b.z,1+s.alt/RE,k/s.per*Math.PI*2+p*2.399);}}});
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(pl.length/4*3),3));g.setAttribute('A',new T.Float32BufferAttribute(pl,4));g.setAttribute('B',new T.Float32BufferAttribute(pr,4));
+    const n=pl.length/4;for(let i=n-1,h=5;i>0;i--){h=(h*16807)%2147483647;const j=h%(i+1);for(const v of [pl,pr])for(let c=0;c<4;c++){const x=v[i*4+c];v[i*4+c]=v[j*4+c];v[j*4+c]=x;}}   /* shuffled, so a part of the fleet is spread over all of its planes */
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(n*3),3));g.setAttribute('A',new T.Float32BufferAttribute(pl,4));g.setAttribute('B',new T.Float32BufferAttribute(pr,4));
     const u={o:U.o,pole:{value:pole},tm:{value:0},a:{value:0},col:{value:new T.Color(color)},sz:{value:size},dpr:su.dpr};
     const m=new T.Points(g,new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,transparent:true,blending:T.AdditiveBlending,
       vertexShader:'attribute vec4 A,B; uniform vec3 o,pole; uniform float tm,sz,dpr; varying float vA; void main(){ vec3 a=A.xyz,b=vec3(A.w,B.x,B.y); float r=B.z,p=B.w+tm*pow(r,-1.5); vec3 P=(a*cos(p)+b*sin(p))*r; float fade=mix(.10,1.,smoothstep(.04,.42,length(P-pole*dot(P,pole)))); vec3 d=P-o; float L=length(d); d/=L; float bb=dot(o,d),k=dot(o,o)-bb*bb; vA=(bb<0.&&-bb<L)?smoothstep(1.,1.012,sqrt(k)):1.; vA*=smoothstep(.02,.5,L)*fade; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(P-o),1.); gl_PointSize=sz*dpr*4.; }',
       fragmentShader:'uniform vec3 col; uniform float a; varying float vA; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); gl_FragColor=vec4(col*a*vA*exp(-r*4.6)*(1.-smoothstep(.75,1.,r)),1.); }'}));
-    m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);const h={set(v,t){m.visible=v>.003;u.a.value=v*op;u.tm.value=t;}};tracks.push(h);return h;
+    m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);const h={set(v,t,k){m.visible=v>.003;g.setDrawRange(0,Math.ceil(n*k));u.a.value=v*op;u.tm.value=t;}};tracks.push(h);return h;
   }
   const rz=new T.Matrix4(),mm=new T.Matrix4(),cy=(RE+altitude);
   return {scene,U,pole,track,starK:su.k,ready:Promise.all(waits),noise,

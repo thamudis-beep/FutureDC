@@ -6,7 +6,7 @@ P=pathlib.Path(__file__).resolve().parents[2]/'public'
 rd=lambda p:(P/p).read_text();b64=lambda b:base64.b64encode(b).decode()
 MIME={'jpg':'image/jpeg','png':'image/png','json':'application/json','mp4':'video/mp4','woff2':'font/woff2'}
 MODS={'three':'vendor/three/three.module.min.js','three-core':'vendor/three/three.core.min.js','rounded-box':'vendor/three/RoundedBoxGeometry.js','buffer-utils':'vendor/three/BufferGeometryUtils.js',
-      'film-engine':'films/engine.js','film-satellite':'films/satellite.js','film-earth':'films/earth.js','film-space':'films/space.js'}
+      'film-engine':'films/engine.js','film-satellite':'films/satellite.js','film-earth':'films/earth.js','film-starship':'films/starship.js','film-space':'films/space.js'}
 NAME={pathlib.PurePosixPath(v).name:k for k,v in MODS.items()};assets=set()
 def module(p):
     s=rd(p);s=re.sub(r'(from\s*)(["\'])(\.[^"\']+)\2',lambda m:m[1]+m[2]+NAME[m[3].split('/')[-1]]+m[2],s)

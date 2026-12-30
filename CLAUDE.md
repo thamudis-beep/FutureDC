@@ -57,7 +57,7 @@ still slop.
   (`#stack/dc/0`, `/4`, `/7`) still open the matching film.
 - `public/films/engine.js` — `createFilm(host, film)`: renderer, camera, grade, captions, controls, music clock.
 - `public/films/space.js` with `satellite.js` (the craft; also `Bag`, the geometry batcher, and `canvas`),
-  `earth.js` (Earth, air, stars, orbit tracks), `stars.json`, `space.mp3`, `space-narrated.mp3`.
+  `earth.js` (Earth, air, stars, orbit tracks), `starship.js` (the ship and its load), `stars.json`, `space.mp3`, `space-narrated.mp3`.
 - `public/films/footprint.js` with `land.js` (sky, terrain, materials in metres, instancing, traffic, trees),
   `cloud.js` (the city and the regional campus), `campus.js` (the 1 GW campus), `hall.js` (both hall interiors),
   `next.js` (the nuclear campus; hubs and arcs on the globe), `yard.js` (robots, cars, trucks, drones),
@@ -80,6 +80,7 @@ tags}`. Three or more camera points make a curve.
 
 - `world.cut(shot)` swaps the place before light and shadow are set. A shadow map is drawn once per shot unless the
   shot is `live` or the world says it is `moving`; anything moving in another shot must not cast.
+- A shot with `slide: [x, y, wide]` moves its picture aside to share the frame with a table: `x, y` on an upright screen, `wide` on a very wide one.
 - A shot with `views` is a split frame: one camera per place, `open` / `from` name the panel that widens at the end or
   narrows at the start. A panel is a window on its place's full picture, so its pose at the join must equal the
   neighbouring shot's; it is not counted when quality is judged.
@@ -100,15 +101,21 @@ the mast. The casings dock once and stay. Laser links are real beams between nam
 them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-synchronous band leads, Starlink is
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
-**The 48-second cut** (72 s of film, watched at 1.5×). Satellite to laser is 16 of the 48 seconds: "dwell too much on it", do not
-slow it down again. It opens on the first principle: reusability and Starship unlock uses of
-space, and "Data centers will be built in space"; that is the transition into the flight. `starship.mp4` (9 s,
-silent) is one clip the user supplied: launch and both catches side by side. It plays at its real speed at 1.5×, 60 even frames a
-second; a second, handheld clip was dropped as jerky. **The camera must not swing**: the user rejected fast turns. It keeps to one
-side of the craft from the satellite to the laser and turns no faster than about 25° a second as watched; where the view must
-change, the path has a `cut` (a dip through black), never a whip round. The footage is SpaceX's: their permission is needed before it is public. Compute,
-solar, radiator and laser are quick; constellation and orbits are one move with a caption each: keep the "Sun-synchronous orbits" callout, the user wants it. **This cut is silent for now**
-("ignore audio"): `space.mp3` and `space-narrated.mp3` belong to the earlier 157 s cut and must be re-timed before `music`
+**The 46-second cut** (69.5 s of film, watched at 1.5×). The user's order: "Data centers will be built in space" → reusable rockets
+(`starship.mp4`) → the parts → constellation and sun-synchronous orbits → Starship letting go of 40 → 1 GW → the timeline, which ends it.
+The parts were cut twice ("dwell too much on it") and are 11 of the 46 seconds: do not slow them down. **The camera must not swing**: the user
+rejected fast turns. It turns no faster than about 25° a second as watched; where the view must change, the path has a `cut` (a dip
+through black), never a whip round. `starship.mp4` is a clip the user supplied, played at its real speed at 1.5×; it is SpaceX's
+footage and needs their permission before it is public. Keep the "Sun-synchronous orbits" callout.
+
+- **Starship** (`starship.js`): the ship in orbit, a "PEZ dispenser" slot under the nose, 40 folded satellites out one by one, and one small mark
+  lit for each (the user's reference was a chart of launches with one rocket per launch). The satellites cast no shadow: on the hull it read as camouflage.
+- **Timeline**: one unit, GW a year, bars to one scale, years evenly spaced. 1, 10 and 100 GW a year are Musk's stated aims (SpaceX event,
+  8 June 2026: by the end of 2027, about two and a half years out, about three and a half years out; he said it was not a promise). Q4 2027 first
+  launch and "significant scale in 2028" are his post of 24 August 2026. SpaceX's own filing says "as early as 2028", and 100 GW a year needing
+  thousands of launches a year. FCC approval for up to 1 million satellites: 25 November 2026. Read in search results and press reports, not at the source.
+
+**This cut is silent for now** ("ignore audio"): `space.mp3` and `space-narrated.mp3` belong to the earlier 157 s cut and must be re-timed before `music`
 goes back into `space.js`.
 
 **Narration** (this film only; the other film is music alone). An American voice, never British: "this is American
