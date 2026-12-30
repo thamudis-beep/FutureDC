@@ -5,7 +5,7 @@
    dip to black; captions and dimension lines hang on the shots.
    Everything on screen is a function of film time, so any frame can
    be reached by scrubbing and rendered offline exactly the same.
-   A shot with a `clip` is footage: a silent video that follows the film's clock.
+   A shot with a `clip` is footage: a silent video that follows the film's clock, from its second `from`.
    ============================================================ */
 import * as T from 'three';
 
@@ -218,8 +218,6 @@ export function createFilm(host,film){
     else if(roll){rollQ.setFromEuler(new T.Euler(0,0,roll));camera.quaternion.multiply(rollQ);}
     camera.near=world.near?world.near(pos,s):s.near||.1;camera.far=world.far?world.far(pos):s.far||film.far||4000;
     camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
-    /* a shot that shares the frame with a table slides its picture aside: up on an upright screen, outward on a very wide one */
-    if(s.slide){const x=asp<1?s.slide[0]:s.slide[2]*Math.max(0,1-1.78/asp),y=asp<1?s.slide[1]:0;camera.projectionMatrix.elements[8]=-x;camera.projectionMatrix.elements[9]=-y;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();}
     return [s,u,e];
   }
   function pose(t,s,fresh){
@@ -228,7 +226,7 @@ export function createFilm(host,film){
     if(blurOn){const b=Math.max(fl?fl.start(t):s.t0,t-1/96);aim(b,fl?shotAt(b):s);   /* never back across a cut */
       pvPrev.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);rot(rvPrev);}
     const r=aim(t,s); pvNow.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);rot(rvNow);if(!blurOn){pvPrev.copy(pvNow);rvPrev.copy(rvNow);}
-    skyCam.near=film.skyNear||10;skyCam.far=film.skyFar||1e6;skyCam.position.copy(camera.position);skyCam.quaternion.copy(camera.quaternion);skyCam.updateProjectionMatrix();for(const k of [8,9])skyCam.projectionMatrix.elements[k]=camera.projectionMatrix.elements[k];skyCam.projectionMatrixInverse.copy(skyCam.projectionMatrix).invert();skyCam.updateMatrixWorld(true);
+    skyCam.near=film.skyNear||10;skyCam.far=film.skyFar||1e6;skyCam.position.copy(camera.position);skyCam.quaternion.copy(camera.quaternion);skyCam.updateProjectionMatrix();skyCam.updateMatrixWorld(true);
     if(fresh){const first=!cur;if(world.cut)world.cut(s);const sh=s.shadow||(first&&film.shadow);if(world.sun&&sh){shadowDirty=true;for(const [L,sq] of [[world.sun,sh],[world.sunNear,film.shadowNear]]){if(!L||!sq)continue;const sh=sq,c=L.shadow.camera,q=sh[3];L.target.position.set(sh[0],sh[1],sh[2]);L.position.copy(L.target.position).addScaledVector(world.sunDir,q*4);
         c.left=c.bottom=-q;c.right=c.top=q;c.near=.1;c.far=q*8;c.updateProjectionMatrix();L.target.updateMatrixWorld();L.updateMatrixWorld();L.shadow.normalBias=q*.0012;L.shadow.bias=-.0003;}}}
     return r;
@@ -237,7 +235,7 @@ export function createFilm(host,film){
   let frameNo=0;
   function draw(t){
     if(!rt)alloc();
-    const s=shotAt(t),fresh=s!==cur;renderer.info.reset();if(vid){vid.style.visibility=s.clip?'visible':'hidden';if(s.clip&&!playing&&Math.abs(vid.currentTime-(t-s.t0))>.02)vid.currentTime=t-s.t0;}
+    const s=shotAt(t),fresh=s!==cur;renderer.info.reset();if(vid){vid.style.visibility=s.clip?'visible':'hidden';if(s.clip&&!playing&&Math.abs(vid.currentTime-clipAt(s,t))>.02)vid.currentTime=clipAt(s,t);}
     if(s.clip){renderer.setRenderTarget(null);renderer.setClearColor(0,1);renderer.clear();chrome(t,s);return;}
     if(s.views)split(t,s,fresh);else{view(t,s,fresh,null,1);cur=s;}
     chrome(t,s);
@@ -302,8 +300,8 @@ export function createFilm(host,film){
   const SAT='<svg viewBox="0 0 40 18"><path d="M0 3h16v12H0zM24 3h16v12H24zM18 0h4v18h-4zM16 8h2v2h-2zM22 8h2v2h-2z"/></svg>';
   const capEls=shots.map(s=>{if(!s.cap)return null;const c=s.cap,d=document.createElement('div');d.className='film-cap '+(c.at||'bl')+(c.big?' big':'');
     const era=x=>'<section style="--e:'+x.c+'"><h2>'+esc(x.t)+'</h2>'+x.rows.map(q=>'<p>'+esc(q)+'</p>').join('')+'</section>';
-    d.innerHTML=(c.era?era(c.era):'')+(c.eras?c.eras.map(era).join(''):'')+(c.t?'<h2>'+esc(c.t)+'</h2>':'')+(c.d?'<p>'+esc(c.d)+'</p>':'')+(c.rows?'<dl>'+c.rows.map(r=>'<div>'+(r[2]?'<s style="background:'+r[2]+'"></s>':'')+'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join('')+'</dl>':'')+(c.grid?'<ul><li><b>0</b><span>'+esc(c.grid.l)+'</span></li></ul><div class="film-grid">'+SAT.repeat(c.grid.n)+'</div>':'')
-      +(c.time?'<ol>'+c.time.map((r,k)=>'<li>'+(k?'':'<div class="y">'+[2,4,6,8].map(v=>'<s style="--v:'+v+'">'+v+'</s>').join('')+'<span>'+esc(c.axis)+'</span></div>')+(r[2]?'<em style="--v:'+r[2]+'"><strong>'+r[2]+' GW</strong></em>':'')+'<b>'+esc(r[0])+'</b><h3>'+esc(r[1])+'</h3></li>').join('')+'</ol><p class="goal">'+esc(c.goal)+'</p>':'')+(c.sum?'<ul>'+c.sum.map(r=>'<li><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></li>').join('')+'</ul>':'');
+    d.innerHTML=(c.era?era(c.era):'')+(c.eras?c.eras.map(era).join(''):'')+(c.t?'<h2>'+esc(c.t)+'</h2>':'')+(c.d?'<p>'+esc(c.d)+'</p>':'')+(c.rows?'<dl>'+c.rows.map(r=>'<div>'+(r[2]?'<s style="background:'+r[2]+'"></s>':'')+'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join('')+'</dl>':'')
+      +(c.time?'<ol>'+c.time.map((r,k)=>'<li>'+(k?'':'<div class="y">'+[2,4,6,8].map(v=>'<s style="--v:'+v+'">'+v+' GW</s>').join('')+'<span>'+esc(c.axis)+'</span></div>')+(r[2]?'<em style="--v:'+r[2]+'"><strong>'+r[2]+' GW</strong></em>':'')+'<b>'+esc(r[0])+'</b><h3>'+esc(r[1])+'</h3></li>').join('')+'</ol><p class="goal">'+esc(c.goal)+'</p>':'')+(c.sum?'<ul>'+c.sum.map((r,k)=>'<li><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span>'+(c.grid&&!k?'<div class="film-grid">'+SAT.repeat(c.grid.n)+'</div>':'')+'</li>').join('')+'</ul>':'');
     caps.appendChild(d);return {d,big:!!c.big,grid:c.grid&&{b:d.querySelector('b'),e:[...d.querySelectorAll('svg')],n:-1},items:c.sum||c.time?[...d.querySelectorAll('li')]:c.eras?[...d.querySelectorAll('section')]:null};});
   const titles=shots.filter(s=>s.title).map(s=>{const d=document.createElement('div');d.className='film-cap cc big';d.innerHTML='<h2>'+esc(s.title.t)+'</h2>';caps.appendChild(d);return {s,d};});
   const NS='http://www.w3.org/2000/svg',el=(k,a)=>{const n=document.createElementNS(NS,k);for(const x in a)n.setAttribute(x,a[x]);return n;};
@@ -316,7 +314,7 @@ export function createFilm(host,film){
     if(film.stages){let k=-1;if(!s.views)film.stages.forEach((x,i)=>{if(shots.find(q=>q.id===x.at).t0<=s.t0)k=i;});stEls.forEach((x,i)=>x.classList.toggle('on',i===k));ui.classList.toggle('in-stage',k>=0);}
     capEls.forEach((c,i)=>{if(!c)return;const on=shots[i]===s,del=shots[i].cap.in??.7,o=on?Math.min(smooth((a-del)/.8),smooth(((shots[i].cap.out?shots[i].cap.out-a:b)-.15)/(c.big?1.4:.55))):0;c.d.style.opacity=o;c.d.style.visibility=o>0?'visible':'hidden';
       c.d.style.transform=RM?'none':'translateY('+((1-smooth((a-del)/1.1))*10).toFixed(2)+'px)';if(c.grid&&on){const g=shots[i].cap.grid,n=Math.max(0,Math.min(g.n,Math.floor((a-g.at)/g.step)+1));if(n!==c.grid.n){c.grid.n=n;c.grid.b.textContent=n;}c.grid.e.forEach((x,k)=>x.style.opacity=.13+.87*smooth((a-g.at-k*g.step)/.25));}
-      if(c.items)c.items.forEach((x,k)=>x.style.opacity=on?smooth((a-del-.5-k*(shots[i].cap.step??1.2))/.7):0);});
+      if(c.items)c.items.forEach((x,k)=>x.style.opacity=on?smooth((a-(shots[i].cap.on?.[k]??del+.5+k*(shots[i].cap.step??1.2)))/.7):0);});
     titles.forEach(({s:q,d})=>{const o=q===s?Math.min(smooth((a-q.title.in)/.8),smooth((q.title.out-a)/1)):0;d.style.opacity=o;d.style.visibility=o>0?'visible':'hidden';});
     dims.forEach(m=>{const del=m.d.in??1.2,o=m.s===s?Math.min(smooth((a-del)/.4),smooth((b-.2)/.5)):0;m.g.setAttribute('opacity',o.toFixed(3));if(!o)return;
       const k=smooth((a-del)/1.3),fp=m.d.f??.5;n1.lerpVectors(m.A,m.B,.5-.5*k).project(camera);n2.lerpVectors(m.A,m.B,.5+.5*k).project(camera);if(n1.z>1||n2.z>1){m.g.setAttribute('opacity',0);return;}
@@ -329,17 +327,17 @@ export function createFilm(host,film){
   }
 
   /* ---------------- footage: a silent video over the picture, on the film's clock ---------------- */
-  const clipS=shots.find(s=>s.clip),vid=clipS?document.createElement('video'):null;let vWait=0;
+  const clipAt=(s,t)=>t-s.t0+(s.from||0),clipS=shots.find(s=>s.clip),vid=clipS?document.createElement('video'):null;let vWait=0;
   if(vid){vid.className='film-clip';vid.muted=vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';vid.src=clipS.clip;host.insertBefore(vid,ui);}
   /* returns how far the film moves this frame: it waits, briefly, for a picture that is not there yet */
   function clipTick(s,raw,dt){
     if(!vid)return dt*rate;
     if(!s.clip||!playing||document.hidden){if(!vid.paused)vid.pause();vWait=0;return dt*rate;}
-    vid.playbackRate=rate;if(Math.abs(vid.currentTime-(time-s.t0))>.3)vid.currentTime=time-s.t0;
+    vid.playbackRate=rate;if(Math.abs(vid.currentTime-clipAt(s,time))>.3)vid.currentTime=clipAt(s,time);
     if(vid.paused&&!vid.ended){const p=vid.play();if(p)p.catch(()=>{});}
     if(vid.readyState<3&&!vid.error&&vWait<3){vWait+=Math.min(raw,.25);return 0;}
     /* the film follows the footage, so the footage never has to jump to keep up */
-    return vid.paused||vid.ended||vid.error||vid.readyState<3?dt*rate:Math.max(0,Math.min(.25*rate,vid.currentTime-(time-s.t0)));}
+    return vid.paused||vid.ended||vid.error||vid.readyState<3?dt*rate:Math.max(0,Math.min(.25*rate,vid.currentTime-clipAt(s,time)));}
 
   /* ---------------- playback ---------------- */
   const RATES=[1,1.5,2];let rate=film.rate||1;try{rate=RATES.find(r=>r===+localStorage.getItem('film-rate'))||rate;}catch(e){}

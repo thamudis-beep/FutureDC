@@ -1,31 +1,33 @@
 /* ============================================================
    ORBITAL COMPUTE — the claim, why now, then one flight.
    Sunrise, footage of Starship coming back, the satellite and its
-   parts, the string, the orbits; then a Starship letting go of forty,
-   a gigawatt of them, and the dates. 69.5 s of film: 46 s at 1.5x.
+   parts, the string, the orbits; then a Starship in front of the same
+   planet lets go of its load, one opens, the ring fills to a gigawatt,
+   and the years follow. 63.5 s of film: 42 s at 1.5x.
    World metres: X along the string (north), Y up, Z to the sun.
    ============================================================ */
 import * as T from 'three';
 import {makeSky,envMap,RE} from './earth.js';
 import {SHADOW,buildSat,materials,lidGeos,SLOTS,WL,WH,GAP,RH,RD,HX,HL} from './satellite.js';
-import {makeStarship} from './starship.js';
+import {makeStarship,makeFolding} from './starship.js';
 
 const ALT=930000, SUN=new T.Vector3(.22,.30,1).normalize(), SUN_E=5.2, SP=520, CY=-(RE+ALT);
 const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-const D=12.5, L=D+30, G=L+8.5, W=G+8;                  /* the flight begins; Starship; the gigawatt; when */
-const DEAL=L+.9, STEP=.14;                             /* the first satellite out, and the beat between two */
+const D=11, L=D+30, W=L+12;                          /* the flight begins; Starship, and the gigawatt it builds; when */
+const DEAL=L+1.8, STEP=.25;                          /* the first satellite out, and the beat between two */
 
 /* over the ground: deg back from the satellite toward night, km to the side, km up */
 const over=(back,side,km)=>{const a=back*Math.PI/180,b=side*1000/RE,r=RE+km*1000;return [r*Math.sin(b),CY+r*Math.cos(b)*Math.cos(a),-r*Math.cos(b)*Math.sin(a)];};
 const O=[0,0,0], C=[0,CY,0], pole=new T.Vector3(Math.cos(Math.PI/6),.5,0);
-const planet=(D,shift)=>{const d=new T.Vector3(-.5,.866,0).addScaledVector(pole,.20).addScaledVector(new T.Vector3(0,0,1),-.20).normalize(),r=new T.Vector3().crossVectors(d.clone().negate(),pole).normalize();
-  const q=new T.Vector3(0,CY,0).addScaledVector(r,shift*RE);return {q:q.toArray(),p:q.clone().addScaledVector(d,D*RE).toArray()};};
-const P1=planet(5.7,-.78),P2=planet(5.9,1.05),P3=planet(6.1,1.10),up=pole.toArray(),Y=[0,1,0];
+const back=new T.Vector3(-.5,.866,0).addScaledVector(pole,.20).addScaledVector(new T.Vector3(0,0,1),-.20).normalize(), right=new T.Vector3().crossVectors(back.clone().negate(),pole).normalize(), high=new T.Vector3().crossVectors(back,right);
+const planet=(D,shift)=>{  const q=new T.Vector3(0,CY,0).addScaledVector(right,shift*RE);return {q:q.toArray(),p:q.clone().addScaledVector(back,D*RE).toArray()};};
+const P1=planet(5.7,-.78),P2=planet(5.6,-.86),up=pole.toArray(),Y=[0,1,0];
 
 /* a pose over the ground, looking toward the satellite, with the horizon a chosen angle below the middle of the frame */
 const skim=(back,side,km,limb)=>{const p=over(back,side,km),P=new T.Vector3(...p),u=P.clone().sub(new T.Vector3(...C)),r=u.length();u.normalize();
   const el=Math.asin(P.clone().negate().normalize().dot(u)),dip=Math.acos(Math.min(1,RE/r));return {p,q:O,pitch:-dip+limb*Math.PI/180-el};};
 
+const EYE=back.clone().multiplyScalar(141).addScaledVector(right,43).toArray();
 const flight=[
   /* sunrise: almost still, under the title */
   {t:0,      ...skim(34,30,380,5),    fov:46, exp:2.2, bloom:.06, sway:.5},
@@ -52,36 +54,32 @@ const flight=[
   {t:D+20.6, p:[-1500,1080,840],  q:[620,-20,0], up:Y, fov:42},
   {t:D+23.8, p:[-420000,800000,60000], q:O, up:[.75,.66,0], fov:38, exp:1.05, sway:.5},
   {t:D+26.9, p:P1.p, q:P1.q, up, fov:26, exp:1.25, sway:.3},
-  {t:L,      p:planet(5.6,-.86).p, q:planet(5.6,-.86).q, up, fov:26, exp:1.3},
-  /* Starship, letting go */
-  {t:L,      cut:1, p:[44,27,62], q:[9,3.5,4], up:Y, fov:40, exp:1.05, ao:1.2, aoK:.8, sway:.4},
-  {t:G,      p:[50,24,70],        q:[11,2.5,6], up:Y},
-  /* the planet again: the ring fills to a gigawatt, then the years take the figures' place */
-  {t:G,      cut:1, p:P2.p, q:P2.q, up, fov:26, exp:1.3, sway:.3},
-  {t:W+10.5, p:P3.p, q:P3.q, up, fov:26}
+  {t:L,      p:P2.p, q:P2.q, up, fov:26, exp:1.3},
+  /* Starship: the eye stays beside the ship, in metres, and the planet is moved behind it (see `stage`), so nothing cuts */
+  {t:L,      cut:1, p:EYE, q:EYE.map((v,i)=>v-100*back.getComponent(i)), up, fov:26, exp:1.3, ao:1.2, aoK:.7, sway:.3},
+  {t:W+10.5, p:EYE, q:EYE.map((v,i)=>v-100*back.getComponent(i)), up, fov:26}
 ];
 
 const SPAN={a:[-(GAP+WL),-WH/2-1.4,.4],b:[GAP+WL,-WH/2-1.4,.4],l:'75 m · 246 ft',side:1}, TALL={a:[0,-RH/2,RD/2+1.1],b:[0,RH/2,RD/2+1.1],l:'30 m · 98 ft',side:-1,f:.86,off:58};
 const shotsAt=base=>[
   {id:'dawn',  dur:5, cap:{t:'Data centers will be built in space',big:1,at:'cc',in:.2,out:4.5}, fadeIn:.7, fadeOut:.35},
-  {id:'reuse', dur:7.5, clip:base+'films/starship.mp4', cap:{t:'Reusable rockets unlock new use cases',in:.3}},
+  {id:'reuse', dur:6, clip:base+'films/starship.mp4', from:1.5, cap:{t:'Reusable rockets unlock new use cases',in:.3}},
   {id:'sat',   dur:3.7, cap:{t:'AI satellite',in:.4}, dims:[{...SPAN,in:.7},{...TALL,in:.9}], fadeIn:.5},
   {id:'rack',  dur:4.3, cap:{t:'Compute',d:'NVIDIA Vera Rubin NVL72.',in:.2}},
   {id:'wings', dur:2.9, cap:{t:'High-efficiency solar arrays',in:.1}},
   {id:'sheet', dur:2.8, cap:{t:'Deployable liquid radiator',d:'Rejects heat into the vacuum of space.',in:0}},
   {id:'laser', dur:3.5, cap:{t:'Laser connectivity',d:'High-speed laser links interconnect satellites and beam AI results back to Earth.',in:0}, fadeOut:.35},
   {id:'string',dur:5.6, cap:{t:'Data center constellation',d:'Satellites fly in tight formation, pooling their compute into one AI workload.',rows:[['Cluster','~10 satellites'],['Between them','~10 Tb/s'],['Backhaul','Laser links']],in:.4}, fadeIn:.5},
-  {id:'orbits',dur:7.2, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:.5}, fadeOut:.4},
-  {id:'launch',dur:G-L, live:1, slide:[.24,.36,0], cap:{at:'cr',grid:{n:40,l:'AI satellites / launch',at:DEAL-L+.2,step:STEP},in:.5}, fadeIn:.5, fadeOut:.4},
-  {id:'gw',    dur:W-G, slide:[.58,.46,-.42], cap:{at:'cr',sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],in:.1,step:1}, fadeIn:.5},
-  {id:'when',  dur:10.5, slide:[.58,.46,-.42], cap:{at:'when',time:[['2027','Pilot',0],['2028','Scaled production',.5],['2029','',1.5],['2030','',4],['2031','',8]],axis:'Cumulative GWs',goal:'Our estimates',in:.9,step:1}, fadeOut:1.6}
+  {id:'orbits',dur:7.2, cap:{t:'Sun-synchronous orbits',d:'Half the fleet in dawn-dusk orbits: always in sunlight, steady power. The rest in lower shells to load-balance.',rows:[['AI constellation','Sun-synchronous, dawn-dusk','#9fe6ff'],['Starlink','Mid-inclination shells, lower','#8b96a8']],in:.5}},
+  {id:'launch',dur:W-L, live:1, cap:{at:'cr',grid:{n:40,at:DEAL-L+.2,step:STEP/2},sum:[['40','AI satellites / launch'],['125 KW','/ satellite'],['5 MW','/ launch'],['1 GW','200 launches · 8,000 satellites']],on:[DEAL-L-.4,7.2,8.1,9],in:.9}},
+  {id:'when',  dur:10.5, live:1, cap:{at:'when',time:[['2027','Pilot',0],['2028','Scaled production',.5],['2029','',1.5],['2030','',4],['2031','',8]],axis:'Cumulative GWs',goal:'Our estimates',in:.9,step:1}, fadeOut:1.6}
 ];
 
 export default base=>({
   name:'Orbital compute', cover:'Orbital compute', rate:1.5, shots:shotsAt(base), flight, exposure:1.5, bloom:.05, sat:1.16, near:.1, far:40000, skyNear:.001, skyFar:1000,
   poster:2.3,
   shadow:[0,0,0,40], shadowNear:[2.3,1,.4,7.6], lens:1.5,
-  chapters:[{n:'In space',at:'dawn'},{n:'Reusability',at:'reuse'},{n:'Satellite',at:'sat'},{n:'Constellation',at:'string'},{n:'Launch',at:'launch'},{n:'One gigawatt',at:'gw'},{n:'Timeline',at:'when'}],
+  chapters:[{n:'In space',at:'dawn'},{n:'Reusability',at:'reuse'},{n:'Satellite',at:'sat'},{n:'Constellation',at:'string'},{n:'Starship Dispenser',at:'launch'},{n:'Timeline',at:'when'}],
   build({renderer}){
     const scene=new T.Scene(),M=materials(),sky=makeSky({renderer,base,sunDir:SUN,sunE:SUN_E,lat:30,lon:56,az:25,altitude:ALT});
     const env=envMap(renderer,SUN,ALT);scene.environment=env;scene.environmentIntensity=1;
@@ -90,8 +88,25 @@ export default base=>({
     const shine=new T.DirectionalLight(0x86a9d8,.35);shine.position.set(0,-1,.7);scene.add(shine);
     const key=new T.DirectionalLight(0xf2f5ff,1.7);key.position.set(.35,1,.2);scene.add(key);
 
-    /* two casts on one stage: the string, and Starship. Only one is ever there */
-    const fleet=new T.Group(),ship=makeStarship(M);ship.rotation.set(.12,.14,-.18,'YXZ');ship.position.set(-3,-4,0);ship.visible=false;scene.add(fleet,ship);
+    /* two casts on one stage: the string, and Starship with the one satellite that opens. Only one is ever there */
+    const fleet=new T.Group(),ship=makeStarship(M),liteG=buildSat(false),one=makeFolding(liteG,M,{WL,GAP,RH});scene.add(fleet,ship,one);
+    /* the ship leans a little and points its slot across the frame, toward us; the open satellite turns its wings to the sun */
+    const basis=(o,y,z)=>{const Z=z.clone().normalize(),X=new T.Vector3().crossVectors(y,Z).normalize();o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,new T.Vector3().crossVectors(Z,X),Z));};
+    {const y=high.clone().addScaledVector(right,-.15).normalize(),z=right.clone().addScaledVector(back,.42);basis(ship,y,z.addScaledVector(y,-z.dot(y)));}
+    basis(one,high.clone().addScaledVector(right,-.12),back.clone().addScaledVector(right,.40).addScaledVector(high,.34));const oneQ=one.quaternion.clone(),turn=new T.Quaternion();
+    /* where everything stands, in fractions of the frame, for any shape of window: f = size against the height, x and y from the middle */
+    const sky3=new T.Vector3(),eye={position:sky3},goal=new T.Vector3(),mix=(a,b,k)=>a+(b-a)*k;
+    function stage(t,cam){const h=Math.tan(cam.fov*Math.PI/360),asp=cam.aspect,tall=asp<1,p=cam.position;
+      const globe=(f,x,y)=>{const D=1.155/(f*h);return [D,-x*D*h*asp,-y*D*h];},at=(o,x,y,z)=>o.copy(p).addScaledVector(right,x*z*h*asp).addScaledVector(high,y*z*h).addScaledVector(back,-z);
+      const g=tall?[.52*asp,.34,.64]:[Math.min(.54,.33*asp),-.17,.28],A=globe(...g),B=tall?globe(.74*asp,-.12,.46):globe(Math.min(.80,.45*asp),-.45,.02),a=sm((t-L)/1.9),b=sm((t-W+.2)/2.2),v=[5.6,-.86,0].map((q,i)=>mix(mix(q,A[i],a),B[i],b));
+      sky3.set(0,CY,0).addScaledVector(right,v[1]*RE).addScaledVector(high,v[2]*RE).addScaledVector(back,v[0]*RE);
+      const z=52/((tall?.28:Math.min(.80,.46*asp))*2*h);at(ship.position,(tall?-.62:-.76)-1.1*(1-sm((t-L-.1)/1.7))-1.3*b,tall?.62:.02,z);ship.updateMatrixWorld();
+      /* the first one out comes to the foreground and opens */
+      const u=t-DEAL,zo=tall?330:230,ox=tall?.28:-.17,oy=tall?.24:-.53;at(one.position,ox,oy,zo);
+      if(b>0){at(goal,mix(ox,-.4,b),mix(oy,.1,b),1/mix(1/zo,1/4000,b));one.position.copy(goal);}
+      one.userData.open((u-1.5)/3.4);one.scale.setScalar(Math.max(1e-4,sm((u-1.35)/.45)*(.42+.58*sm((u-1.5)/2.4))));one.quaternion.copy(turn.setFromAxisAngle(high,.16*Math.sin((t-DEAL-5)*.16))).multiply(oneQ);
+      ship.visible=b<1;one.visible=u>1.3&&b<1;
+      ship.userData.deal(u,STEP,i=>{if(i)at(goal,g[1]+.02*((i*7)%5-2),g[2]+g[0]*.75*(((i*11)%19)/9-1),2600);else at(goal,ox,oy,zo);return ship.worldToLocal(goal);});}
     const make=(g,cast)=>Object.entries(g).map(([k,geo])=>{const m=new T.Mesh(geo,M[k]);m.castShadow=cast&&!/led|glass/.test(k);m.receiveShadow=true;fleet.add(m);return m;});
     const hero=make(buildSat(true),true);
     /* the casings: closed everywhere but over the four near trays, which fly in and dock once */
@@ -104,7 +119,7 @@ export default base=>({
 
     /* the string: every neighbour is the same machine, on the same orbit */
     const ks=[];for(let k=-13;k<=14;k++)if(k)ks.push(k);const onOrbit=k=>{const a=k*SP/(RE+ALT);return new T.Vector3(Math.sin(a)*(RE+ALT),CY+Math.cos(a)*(RE+ALT),0);};
-    const lite=Object.entries(buildSat(false)).map(([k,g])=>{const m=new T.InstancedMesh(g,M[k],ks.length);ks.forEach((n,i)=>{const p=onOrbit(n);mat.makeRotationZ(-n*SP/(RE+ALT)).setPosition(p);m.setMatrixAt(i,mat);});m.frustumCulled=false;fleet.add(m);return m;});
+    const lite=Object.entries(liteG).map(([k,g])=>{const m=new T.InstancedMesh(g,M[k],ks.length);ks.forEach((n,i)=>{const p=onOrbit(n);mat.makeRotationZ(-n*SP/(RE+ALT)).setPosition(p);m.setMatrixAt(i,mat);});m.frustumCulled=false;fleet.add(m);return m;});
 
     /* laser links, aperture to aperture: a hard core, a soft sheath, bursts of traffic in both directions */
     const links=[];
@@ -143,14 +158,16 @@ export default base=>({
     const sl=sky.track([{inc:53,alt:550000,planes:44,per:470},{inc:43,alt:520000,planes:22,per:440},{inc:70,alt:570000,planes:14,per:440}],0x8b96a8,.92,.37);
     const sz=new T.Vector2(),v=new T.Vector3();
     return {scene,sky:sky.scene,sun,sunNear,sunDir:SUN,moving:false,ready:sky.ready,
-      near(p,s){if(s.id==='launch')return .5;let m=1e9;const k0=Math.round(p.x/SP);for(let k=k0-1;k<=k0+1;k++){const x=Math.max(0,Math.abs(p.x-k*SP)-37.2),y=Math.max(0,Math.abs(p.y)-15.2),z=Math.max(0,Math.abs(p.z)-6.6);m=Math.min(m,Math.hypot(x,y,z));}
+      near(p,s){if(s.t0>=L-.01)return 5;let m=1e9;const k0=Math.round(p.x/SP);for(let k=k0-1;k<=k0+1;k++){const x=Math.max(0,Math.abs(p.x-k*SP)-37.2),y=Math.max(0,Math.abs(p.y)-15.2),z=Math.max(0,Math.abs(p.z)-6.6);m=Math.min(m,Math.hypot(x,y,z));}
         return Math.max(.12,Math.min(2000,m*.5));},
       sunVis(p){const y=(p.y-CY)/RE,x=p.x/RE,z=p.z/RE,b=x*SUN.x+y*SUN.y+z*SUN.z,r=Math.sqrt(x*x+y*y+z*z-b*b);return b>0?1:sm((r-1.0008)/.010);},
       far(p){return Math.max(20000,p.length()*3);},
-      update(t,s,u,e,cam){renderer.getDrawingBufferSize(sz);const dpr=renderer.getPixelRatio(),d=cam.position.length();
-                sky.update(t,cam,sz.x,sz.y,dpr);const on=s.id==='launch';ship.visible=on;fleet.visible=!on;if(on)ship.userData.deal(t-DEAL,STEP);this.moving=dock(t);scene.visible=d<1.2e6;
+      update(t,s,u,e,cam){renderer.getDrawingBufferSize(sz);const dpr=renderer.getPixelRatio(),d=cam.position.length(),on=s.t0>=L-.01;fleet.visible=!on;ship.visible=one.visible=false;
+        if(on){stage(t,cam);for(const k of ['fov','matrixWorld','projectionMatrixInverse'])eye[k]=cam[k];}
+        sky.update(t,on?eye:cam,sz.x,sz.y,dpr);this.moving=dock(t)||on;scene.visible=d<1.2e6;
         beamU.t.value=t;beamU.res.value.copy(sz);beamU.a.value=1-sm((d-9000)/40000);apU.dpr.value=dpr;glU.t.value=t;glU.dpr.value=dpr;
-        const o=on?0:sm((t-(D+23.3))/2.6);sky.U.dim.value=o;ai.set(o,t*.012,t<G?1:.05+.95*sm((t-G-.8)/5));sl.set(o,t*.012,1);
+        /* the band empties as the ship comes in, and fills again as its satellites arrive */
+        const o=sm((t-(D+23.3))/2.6);sky.U.dim.value=o;ai.set(o,t*.012,t<L?1:Math.max(1-sm((t-L)/1.3),.05*sm((t-DEAL-2.4)/3)+.95*Math.pow(sm((t-DEAL-3.6)/5.4),1.6)));sl.set(o,t*.012,1);
         sky.starK.value=.10+.10*o;},
       dispose(){env.dispose();sky.noise.dispose();}};
   }

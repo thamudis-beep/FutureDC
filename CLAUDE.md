@@ -80,7 +80,6 @@ tags}`. Three or more camera points make a curve.
 
 - `world.cut(shot)` swaps the place before light and shadow are set. A shadow map is drawn once per shot unless the
   shot is `live` or the world says it is `moving`; anything moving in another shot must not cast.
-- A shot with `slide: [x, y, wide]` moves its picture aside to share the frame with a table: `x, y` on an upright screen, `wide` on a very wide one.
 - A shot with `views` is a split frame: one camera per place, `open` / `from` name the panel that widens at the end or
   narrows at the start. A panel is a window on its place's full picture, so its pose at the join must equal the
   neighbouring shot's; it is not counted when quality is judged.
@@ -101,19 +100,24 @@ the mast. The casings dock once and stay. Laser links are real beams between nam
 them. The constellation is ~10 satellites at ~10 Tb/s, then the planet: the sun-synchronous band leads, Starlink is
 lower and plainly visible, then 40 per launch · 125 KW · 5 MW · 1 GW.
 
-**The 46-second cut** (69.5 s of film, watched at 1.5×). The user's order: "Data centers will be built in space" → reusable rockets
-(`starship.mp4`) → the parts → constellation and sun-synchronous orbits → Starship letting go of 40 → 1 GW → the timeline, which ends it.
-The parts were cut twice ("dwell too much on it") and are 11 of the 46 seconds: do not slow them down. **The camera must not swing**: the user
-rejected fast turns. It turns no faster than about 25° a second as watched; where the view must change, the path has a `cut` (a dip
-through black), never a whip round. `starship.mp4` is a clip the user supplied, played at its real speed at 1.5×; it is SpaceX's
-footage and needs their permission before it is public. Keep the "Sun-synchronous orbits" callout.
+**The 42-second cut** (63.5 s of film, watched at 1.5×). The user's order: "Data centers will be built in space" → reusable rockets
+(`starship.mp4`, from its second 1.5, 4 s watched) → the parts → constellation and sun-synchronous orbits → **Starship Dispenser**, which
+builds the 1 GW → the timeline, which ends it. The parts were cut twice ("dwell too much on it") and are 11 of the 42 seconds: do not slow
+them down. **The camera must not swing**: the user rejected fast turns. It turns no faster than about 25° a second as watched; where the
+view must change, the path has a `cut` (a dip through black), never a whip round. `starship.mp4` is a clip the user supplied, played at its
+real speed at 1.5×; it is SpaceX's footage and needs their permission before it is public. Keep the "Sun-synchronous orbits" callout.
 
-- **Starship** (`starship.js`): the ship in orbit, a "PEZ dispenser" slot under the nose, 40 folded satellites out one by one, and one small mark
-  lit for each (the user's reference was a chart of launches with one rocket per launch). The satellites cast no shadow: on the hull it read as camouflage.
+- **Starship Dispenser** (`starship.js`, `stage` in `space.js`): one shot with the 1 GW figures, "not completely separate". The name is
+  for the chapter tracker only, never on the picture. The planet slides
+  over, the ship comes in beside it, and folded satellites leave a slot under the nose and shrink into the ring, which fills to 1 GW. Twenty
+  are drawn, well apart ("too much too close to each other"), while the chart fills with 40 marks. The first one drifts forward and unfolds
+  into the open satellite. The satellites cast no shadow: on the hull it read as camouflage. From here to the end the eye stands
+  beside the ship in metres and only the sky is seen from planetary distance, so the ship, the planet and the chart share a frame without a
+  cut; `stage` places all three for any shape of window.
 - **Timeline**: the user's own estimates: 2027 pilot, then 0.5, 1.5, 4 and 8 GW in 2028 to 2031. Years run left to right on every
   screen, phones too ("timelines we do w x axis horizontal"), evenly spaced, bars to one scale, marked
   "Our estimates". On the right, where the 1 GW figures stood, never
-  across the page; the Earth stays on the left. Time on the x axis, "Cumulative GWs" on the y axis: running totals, not added per year. Musk's targets (1, 10, 100 GW a year) were tried and rejected: "100gw is not happening". Do not bring them back.
+  across the page; the Earth stays on the left. Time on the x axis, "Cumulative GWs" on the y axis, both axes in one type size: running totals, not added per year. Musk's targets (1, 10, 100 GW a year) were tried and rejected: "100gw is not happening". Do not bring them back.
 
 **This cut is silent for now** ("ignore audio"): `space.mp3` and `space-narrated.mp3` belong to the earlier 157 s cut and must be re-timed before `music`
 goes back into `space.js`.
